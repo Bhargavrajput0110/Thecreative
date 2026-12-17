@@ -2,18 +2,18 @@ import { useTheme } from '../context/ThemeContext';
 
 interface BrandLogoProps {
   /** 'auto' adapts to Day/Night mode automatically.
-   *  'on-light' forces crisp black lettering on light/frosted surfaces.
-   *  'on-dark' forces crisp white lettering on dark surfaces. */
+   *  'on-light' renders crisp black transparent lettering.
+   *  'on-dark' renders crisp white transparent lettering. */
   variant?: 'auto' | 'on-light' | 'on-dark';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
 const SIZE_CLASSES: Record<NonNullable<BrandLogoProps['size']>, string> = {
-  sm: 'h-9 w-[168px]',
-  md: 'h-11 w-[210px]',
-  lg: 'h-16 w-[300px]',
-  xl: 'h-24 w-[440px] max-w-[85vw]',
+  sm: 'h-7 w-auto',
+  md: 'h-9 w-auto',
+  lg: 'h-14 w-auto',
+  xl: 'h-20 w-auto max-w-[82vw]',
 };
 
 export function BrandLogo({
@@ -28,20 +28,13 @@ export function BrandLogo({
   const isLight = resolved === 'on-light';
 
   return (
-    <span
-      className={`relative inline-block overflow-hidden select-none ${
-        isLight ? 'mix-blend-multiply' : 'mix-blend-screen'
-      } ${SIZE_CLASSES[size]} ${className}`}
-      aria-label="THE CREATIVE SOCIAL HOUSE"
-    >
-      <img
-        src="/brand/logo.png"
-        alt="THE CREATIVE SOCIAL HOUSE"
-        draggable={false}
-        className={`h-full w-full object-cover object-center scale-[1.28] ${
-          isLight ? 'invert contrast-150 brightness-105' : 'contrast-125'
-        }`}
-      />
-    </span>
+    <img
+      src="/brand/logo.png"
+      alt="THE CREATIVE SOCIAL HOUSE"
+      draggable={false}
+      className={`inline-block select-none object-contain ${SIZE_CLASSES[size]} ${
+        isLight ? 'invert' : ''
+      } ${className}`}
+    />
   );
 }

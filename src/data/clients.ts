@@ -336,8 +336,8 @@ export const CLIENTS: ClientWork[] = [
     year: '2026',
     location: 'Luxury Extrait de Parfum',
     services: ['Digital Marketing', 'Influencer Marketing', 'Event Marketing'],
-    logoR2Key: 'clients/kraya/logo.jpg',
-    logoScale: 2.1,
+    logoR2Key: 'clients/kraya/logo.png',
+    logoScale: 1,
     logoSubtitle: 'EXTRAIT DE PARFUM',
     headline: 'High-fashion fragrance campaigns sculpted in light, shadow & glass.',
     summary:

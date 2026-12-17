@@ -33,7 +33,7 @@ function MinimalClientLogo({
       type="button"
       onClick={onSelect}
       data-cursor="OPEN"
-      className="group flex h-[96px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2 transition-all duration-400 hover:border-[var(--border-strong)] sm:h-[108px] sm:px-5 sm:py-2.5"
+      className="group flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white px-5 py-3 transition-all duration-400 hover:border-[var(--border-strong)] sm:h-[116px] sm:px-6 sm:py-3.5"
     >
       {showPng ? (
         <img
