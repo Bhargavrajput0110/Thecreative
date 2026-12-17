@@ -1,6 +1,8 @@
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { Magnetic } from './Magnetic';
+import { EASE } from '../lib/motion';
 
 interface FooterProps {
   onOpenContact: () => void;
@@ -11,7 +13,13 @@ export function Footer({ onOpenContact }: FooterProps) {
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] pt-16 pb-10 text-[var(--ink-primary)] md:pt-24">
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         {/* Oversized Edge-to-Edge Interactive Display Link */}
-        <div className="pb-16 md:pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.85, ease: EASE }}
+          className="pb-16 md:pb-24"
+        >
           <p className="label mb-4 text-[var(--ink-muted)]">
             Have a launch, cafe, collection, or event coming up?
           </p>
@@ -22,7 +30,10 @@ export function Footer({ onOpenContact }: FooterProps) {
               data-cursor="SAY HI"
               className="group flex w-full items-center justify-between border-b border-[var(--border-subtle)] pb-6 text-left transition-colors hover:border-[var(--border-strong)]"
             >
-              <span className="font-serif text-[clamp(3.2rem,11vw,10.5rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic">
+              <span
+                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
+                className="text-[clamp(3.2rem,11vw,10.5rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic"
+              >
                 Let&apos;s Work
               </span>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] transition-all duration-500 group-hover:scale-110 group-hover:bg-[var(--inv-bg)] group-hover:text-[var(--inv-ink)] md:h-24 md:w-24">
@@ -30,7 +41,7 @@ export function Footer({ onOpenContact }: FooterProps) {
               </span>
             </button>
           </Magnetic>
-        </div>
+        </motion.div>
 
         {/* Minimal Monograph Bottom Bar */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
   CATEGORIES,
@@ -8,6 +8,7 @@ import {
   type ClientWork,
 } from '../data/clients';
 import { resolveR2Asset } from '../lib/r2';
+import { EASE } from '../lib/motion';
 
 interface PortfolioSectionProps {
   onSelectClient: (client: ClientWork) => void;
@@ -104,45 +105,59 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
         className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:gap-6 md:px-[max(2.5rem,calc((100vw-1260px)/2+2.5rem))] [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >
-        {filtered.map((client) => (
-          <article
-            key={client.slug}
-            onClick={() => onSelectClient(client)}
-            className="group relative h-[470px] w-[310px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-[28px] bg-[#0A0A0A] text-white sm:w-[350px] md:h-[520px] md:w-[380px]"
-          >
-            <CardImage client={client} />
+        <AnimatePresence mode="popLayout">
+          {filtered.map((client, idx) => (
+            <motion.article
+              key={client.slug}
+              layout
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, delay: idx * 0.06, ease: EASE }}
+              whileHover={{ y: -8 }}
+              onClick={() => onSelectClient(client)}
+              data-cursor="VIEW"
+              className="group relative h-[470px] w-[310px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[#0A0A0A] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.3)] sm:w-[350px] md:h-[520px] md:w-[380px]"
+            >
+              <CardImage client={client} />
 
-            {/* Subtle top & bottom gradient for Apple-crisp legibility */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/65" />
+              {/* Subtle top & bottom gradient + diagonal glass sheen sweep on hover */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/65" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-full rotate-45 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 group-hover:translate-x-full"
+              />
 
-            {/* Top-left Apple Card Headline */}
-            <div className="absolute top-6 right-6 left-6">
-              <p className="text-xs font-medium text-white/80">
-                {client.category}
-              </p>
-              <h3 className="mt-1 text-2xl font-semibold tracking-[-0.025em] md:text-[26px]">
-                {client.name}
-              </h3>
-              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/80">
-                {client.headline}
-              </p>
-            </div>
+              {/* Top-left Card Headline */}
+              <div className="absolute top-6 right-6 left-6">
+                <p className="text-xs font-medium text-white/80">
+                  {client.category}
+                </p>
+                <h3 className="mt-1 text-2xl font-semibold tracking-[-0.025em] md:text-[26px]">
+                  {client.name}
+                </h3>
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/80">
+                  {client.headline}
+                </p>
+              </div>
 
-            {/* Bottom Services Tag + Signature '+' Button (zero fake numbers) */}
-            <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
-              <p className="text-[11px] font-medium text-white/80">
-                {client.services.join(' · ')}
-              </p>
+              {/* Bottom Services Tag + Signature '+' Button (zero fake numbers) */}
+              <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
+                <p className="text-[11px] font-medium text-white/80">
+                  {client.services.join(' · ')}
+                </p>
 
-              <span
-                aria-label={`Inspect ${client.name}`}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/90 text-black backdrop-blur-md transition-transform duration-300 group-hover:scale-110"
-              >
-                <Plus className="h-5 w-5" strokeWidth={2.2} />
-              </span>
-            </div>
-          </article>
-        ))}
+                <span
+                  aria-label={`Inspect ${client.name}`}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/90 text-black backdrop-blur-md transition-transform duration-300 group-hover:rotate-90 group-hover:scale-110"
+                >
+                  <Plus className="h-5 w-5" strokeWidth={2.2} />
+                </span>
+              </div>
+            </motion.article>
+          ))}
+        </AnimatePresence>
       </div>
 
       {/* Apple Bottom-Right Circular Carousel Arrows */}

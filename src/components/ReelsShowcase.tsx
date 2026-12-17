@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { CLIENTS, type ClientWork } from '../data/clients';
 import { isR2Configured, resolveR2Asset } from '../lib/r2';
 import { SectionLabel } from './SectionLabel';
 import { EASE } from '../lib/motion';
+import { TiltCard } from './TiltCard';
 
 interface ReelsShowcaseProps {
   onSelectClient: (client: ClientWork) => void;
@@ -21,6 +22,7 @@ function ReelCard({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoErr, setVideoErr] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   const reel = client.gallery.find((g) => g.type === 'video') || client.cover;
   const poster = resolveR2Asset(
@@ -32,44 +34,66 @@ function ReelCard({
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.85, delay: (index % 4) * 0.06, ease: EASE }}
-      onMouseEnter={() => live && videoRef.current?.play().catch(() => {})}
+      onMouseEnter={() => {
+        if (live) {
+          videoRef.current?.play().catch(() => {});
+          setPlaying(true);
+        }
+      }}
       onMouseLeave={() => {
         if (live && videoRef.current) {
           videoRef.current.pause();
           videoRef.current.currentTime = 0;
         }
+        setPlaying(false);
       }}
       onClick={onSelect}
       data-cursor="PLAY"
       className="group w-[250px] shrink-0 snap-start cursor-pointer sm:w-[275px] md:w-[295px]"
     >
-      {/* Clean frameless 9:16 editorial media card — zero fake phone bezels */}
-      <div className="relative aspect-[9/16] overflow-hidden bg-[#0E0E0E]">
-        {live ? (
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            poster={poster}
-            muted
-            loop
-            playsInline
-            onError={() => setVideoErr(true)}
-            className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
-          />
-        ) : (
-          <img
-            src={poster}
-            alt={`${client.name} reel`}
-            loading="lazy"
-            draggable={false}
-            className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
-          />
-        )}
-      </div>
+      <TiltCard maxTilt={6}>
+        {/* Clean frameless 9:16 editorial media card with subtle 3D tilt + live equalizer */}
+        <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.3)] transition-colors duration-500 group-hover:border-[var(--border-strong)]">
+          {live ? (
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              poster={poster}
+              muted
+              loop
+              playsInline
+              onError={() => setVideoErr(true)}
+              className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
+            />
+          ) : (
+            <img
+              src={poster}
+              alt={`${client.name} reel`}
+              loading="lazy"
+              draggable={false}
+              className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
+            />
+          )}
+
+          {/* Subtle Live Equalizer Indicator when reel is playing on hover */}
+          {playing && (
+            <div className="absolute top-3.5 right-3.5 flex items-end gap-[3px] rounded-full bg-black/60 px-2.5 py-2 backdrop-blur-md">
+              {[0, 0.15, 0.3].map((delay, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ height: ['4px', '12px', '5px'] }}
+                  transition={{ repeat: Infinity, duration: 0.7, delay, ease: 'easeInOut' }}
+                  className="w-[2px] rounded-full bg-white"
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </TiltCard>
 
       {/* Crisp monograph caption underneath (zero fake numbers) */}
       <div className="mt-4 flex items-baseline justify-between gap-3">
@@ -89,10 +113,17 @@ function ReelCard({
  * Spread 03 — Clean Frameless Editorial Motion Archive (9:16 Reels).
  */
 export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const startX = useRef(0);
   const startLeft = useRef(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const trackY = useTransform(scrollYProgress, [0, 1], [18, -18]);
 
   const step = (dir: -1 | 1) =>
     scroller.current?.scrollBy({ left: dir * 330, behavior: 'smooth' });
@@ -100,6 +131,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
   return (
     <section
       id="reels"
+      ref={sectionRef}
       className="bg-[var(--bg-secondary)] py-24 text-[var(--ink-primary)] md:py-36"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
@@ -129,7 +161,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
         </div>
       </div>
 
-      <div
+      <motion.div
         ref={scroller}
         onMouseDown={(e) => {
           if (!scroller.current) return;
@@ -145,7 +177,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
         }}
         onMouseUp={() => (dragging.current = false)}
         onMouseLeave={() => (dragging.current = false)}
-        style={{ scrollbarWidth: 'none' }}
+        style={{ y: trackY, scrollbarWidth: 'none' }}
         className="flex cursor-grab snap-x gap-6 overflow-x-auto px-6 pb-4 select-none active:cursor-grabbing md:gap-9 md:px-14 [&::-webkit-scrollbar]:hidden"
       >
         {CLIENTS.filter((c) => c.hasRealMedia).map((client, idx) => (
@@ -156,7 +188,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
             onSelect={() => onSelectClient(client)}
           />
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }
