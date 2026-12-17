@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='day'] {
+  --bg-primary: #faf9f6;
+  --bg-secondary: #f3f1ec;
+  --bg-elevated: #ece9e2;
+  --ink-primary: #0e0e0e;
+  --ink-secondary: #575550;
+  --ink-muted: #8a8780;
+  --border-subtle: rgba(14, 14, 14, 0.1);
+  --border-strong: rgba(14, 14, 14, 0.28);
+  --grid-line: rgba(14, 14, 14, 0.045);
+  --inv-bg: #0e0e0e;
+  --inv-ink: #faf9f6;
+}
+
+[data-theme='night'] {
+  --bg-primary: #090909;
+  --bg-secondary: #111110;
+  --bg-elevated: #191918;
+  --ink-primary: #f5f4f0;
+  --ink-secondary: #a3a098;
+  --ink-muted: #6e6c66;
+  --border-subtle: rgba(245, 244, 240, 0.1);
+  --border-strong: rgba(245, 244, 240, 0.28);
+  --grid-line: rgba(245, 244, 240, 0.04);
+  --inv-bg: #f5f4f0;
+  --inv-ink: #090909;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 400;
+    font-variant-numeric: lining-nums tabular-nums;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--ink-primary);
+  }
+}
+
+/* Unified monochrome image grade — colour blooms smoothly on hover */
+.media-grade {
+  filter: grayscale(1) contrast(1.05) brightness(0.97);
+  transition:
+    filter 1.2s cubic-bezier(0.19, 1, 0.22, 1),
+    transform 1.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.group:hover .media-grade,
+.media-grade.is-active {
+  filter: grayscale(0) contrast(1) brightness(1);
+}
+
+/* Quiet editorial micro-label */
+.label {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Slow luxury marquee */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 55s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-right 62s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+/* Razor-thin custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+/* Editorial underline hover */
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}

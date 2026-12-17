@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Secrets & local env (NEVER commit R2 API keys!)
+.env
+.env.local
+.env.*.local
+
+# Raw local media staging folder (already hosted on Cloudflare R2)
+r2-assets/clients/
+r2-assets/showreel/
+
+# Vercel & editor files
+.vercel/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
