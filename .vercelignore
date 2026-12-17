@@ -1,0 +1,8 @@
+node_modules
+dist
+r2-assets
+.env
+.env.local
+.env.*.local
+.git
+*.tsbuildinfo
