@@ -116,49 +116,37 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
       {/* STICKY FULL-SCREEN REEL EXPANSION RUNWAY */}
       <div ref={runwayRef} className="relative h-[225vh]">
         <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center overflow-hidden">
-          {/* Initial Centered Editorial Header (fades up on scroll) */}
+          {/* Initial Centered Editorial Header (ultra-minimal) */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center md:pt-28"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-28 text-center md:pt-32"
           >
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: EASE }}
-              className="label text-[var(--ink-muted)]"
-            >
-              Digital · Influencer · Event Marketing
-            </motion.p>
-
-            <div className="mt-3 overflow-hidden">
+            <div className="overflow-hidden">
               <motion.h1
                 initial={{ y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ duration: 1, ease: EASE }}
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="text-[clamp(2.8rem,6.2vw,5.8rem)] font-light leading-[0.94] tracking-[-0.025em] text-[var(--ink-primary)]"
+                className="text-[clamp(3.2rem,7.2vw,6.8rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
               >
-                <span className="uppercase">The Creative </span>
-                <span className="italic">social house</span>
+                The Creative
               </motion.h1>
             </div>
 
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.14, ease: EASE }}
-              className="mx-auto mt-3.5 max-w-xl text-[14px] leading-relaxed text-[var(--ink-secondary)] md:text-[16px]"
+              transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
+              className="label mt-3.5 text-[var(--ink-secondary)]"
             >
-              Editorial reels, tastemaker campaigns, and sold-out events for
-              iconic cafes, couture labels, fragrances, and luxury floral
-              ateliers.
+              Digital · Influencer · Event Marketing
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-              className="mt-6 flex flex-wrap items-center justify-center gap-3"
+              className="mt-7 flex flex-wrap items-center justify-center gap-3"
             >
               <Magnetic strength={0.14}>
                 <button
@@ -179,7 +167,7 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors duration-300 hover:bg-[var(--bg-secondary)]"
               >
                 <Play className="h-3 w-3 fill-current" />
-                <span>Watch Showreel</span>
+                <span>Showreel</span>
               </button>
             </motion.div>
           </motion.div>
@@ -223,24 +211,19 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
               className="pointer-events-none absolute inset-0 bg-black"
             />
 
-            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN REEL */}
+            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN REEL (minimal) */}
             <motion.div
               style={{ opacity: overlayTextOpacity, y: overlayTextY }}
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white"
             >
-              <p className="label text-white/75">
-                Digital · Influencer · Event Marketing
-              </p>
               <h2
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="mt-4 max-w-5xl text-[clamp(2.8rem,6.8vw,6.4rem)] font-light leading-[0.94] tracking-[-0.025em] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]"
+                className="text-[clamp(3.2rem,7.8vw,7.4rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]"
               >
-                <span className="uppercase">The Creative </span>
-                <span className="italic">social house</span>
+                The Creative
               </h2>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/85 md:text-lg">
-                We craft culture-shaping reels, tastemaker campaigns, and
-                unforgettable events for brands people obsess over.
+              <p className="label mt-4 text-white/80">
+                Social House · Digital · Influencer · Events
               </p>
               <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -250,14 +233,6 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
                 >
                   Start a Project
                   <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReelOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/30 px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#0E0E0E]"
-                >
-                  <Play className="h-3 w-3 fill-current" />
-                  Play With Sound
                 </button>
               </div>
             </motion.div>
