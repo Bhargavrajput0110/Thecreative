@@ -61,6 +61,10 @@ export function ContactDrawer({
     if (initialService && SERVICE_OPTIONS.includes(initialService)) {
       setSelectedServices([initialService]);
     }
+  }, [open, initialNote, initialService]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (submitted) handleResetAndClose();
@@ -69,7 +73,7 @@ export function ContactDrawer({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, initialNote, initialService, onClose, submitted, handleResetAndClose]);
+  }, [open, onClose, submitted, handleResetAndClose]);
 
   const toggleService = (service: string) => {
     setSelectedServices((prev) => {

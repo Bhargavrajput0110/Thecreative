@@ -116,7 +116,7 @@ export function CinemaReelSpread() {
                 </p>
                 <p
                   className={`mt-3 max-w-xs text-[14px] leading-relaxed transition-opacity duration-300 ${
-                    selected ? 'opacity-100' : 'opacity-50'
+                    selected ? 'opacity-100' : 'opacity-70'
                   } text-[var(--ink-secondary)]`}
                 >
                   {ch.quote}

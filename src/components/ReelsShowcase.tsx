@@ -182,7 +182,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
       targetLeftRef.current = startLeft.current - delta * 1.25;
       if (rafScrollRef.current === null) {
         rafScrollRef.current = requestAnimationFrame(() => {
-          if (scroller.current) {
+          if (dragging.current && scroller.current) {
             scroller.current.scrollLeft = targetLeftRef.current;
           }
           rafScrollRef.current = null;

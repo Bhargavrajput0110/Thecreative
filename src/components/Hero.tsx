@@ -91,6 +91,7 @@ export function Hero({
   const [activeIdx, setActiveIdx] = useState(0);
   const [reelOpen, setReelOpen] = useState(false);
   const [overlayInteractive, setOverlayInteractive] = useState(false);
+  const [barInteractive, setBarInteractive] = useState(false);
   const [inlineVideoErr, setInlineVideoErr] = useState(false);
   const [modalVideoErr, setModalVideoErr] = useState(false);
 
@@ -128,10 +129,12 @@ export function Hero({
     offset: ['start start', 'end end'],
   });
 
-  // Gate overlay CTA interactivity so it is never an invisible tab/click trap at scroll top
+  // Gate overlay CTA & bottom bar interactivity so invisible controls aren't in tab order at scroll top
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const next = latest > 0.34;
-    setOverlayInteractive((prev) => (prev === next ? prev : next));
+    const nextOverlay = latest > 0.34;
+    const nextBar = latest > 0.14;
+    setOverlayInteractive((prev) => (prev === nextOverlay ? prev : nextOverlay));
+    setBarInteractive((prev) => (prev === nextBar ? prev : nextBar));
   });
 
   // Top hero header glides gently up & fades cleanly (overlaps smoothly with overlay text)
@@ -297,7 +300,10 @@ export function Hero({
             {/* Bottom Solid Translucent Discipline Bar (no per-frame video backdrop-blur!) */}
             <motion.div
               style={{ opacity: barOpacity }}
-              className="absolute inset-x-4 bottom-4 z-20 mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/78 px-4 py-2.5 text-white md:inset-x-8 md:bottom-6 md:px-6"
+              aria-hidden={!barInteractive}
+              className={`absolute inset-x-4 bottom-4 z-20 mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/80 px-4 py-2.5 text-white md:inset-x-8 md:bottom-6 md:px-6 ${
+                barInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
             >
               <div className="flex flex-wrap items-center gap-1.5">
                 {DISCIPLINES.map((d, idx) => {
@@ -306,8 +312,9 @@ export function Hero({
                     <button
                       key={d.id}
                       type="button"
+                      tabIndex={barInteractive ? 0 : -1}
                       onClick={() => selectDiscipline(idx)}
-                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-all ${
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors ${
                         selected
                           ? 'bg-white text-[#0E0E0E]'
                           : 'text-white/75 hover:bg-white/10 hover:text-white'
@@ -322,6 +329,7 @@ export function Hero({
               <div className="flex items-center gap-3">
                 <button
                   type="button"
+                  tabIndex={barInteractive ? 0 : -1}
                   onClick={() => onSelectClient(featured)}
                   className="hidden text-xs font-medium text-white/85 underline-offset-4 hover:text-white hover:underline sm:inline"
                 >
@@ -329,6 +337,7 @@ export function Hero({
                 </button>
                 <button
                   type="button"
+                  tabIndex={barInteractive ? 0 : -1}
                   onClick={() => setReelOpen(true)}
                   aria-label="Open full motion film"
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
@@ -423,7 +432,7 @@ export function Hero({
                       }}
                       className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#0E0E0E] transition-transform hover:scale-[1.03]"
                     >
-                      Request Private Reel
+                      Request Private Film
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

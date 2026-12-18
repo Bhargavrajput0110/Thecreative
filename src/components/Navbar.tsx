@@ -154,7 +154,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
 
             <div className="mx-auto grid w-full max-w-[1440px] gap-12 md:grid-cols-12 md:items-end">
               <div className="md:col-span-8">
-                <p className="label mb-6 text-white/45">Navigation Index</p>
+                <p className="label mb-6 text-white/60">Navigation Index</p>
                 <ul className="divide-y divide-white/15 border-y border-white/15">
                   {NAV_LINKS.map((item, idx) => (
                     <motion.li
@@ -187,7 +187,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
 
               <div className="flex flex-col justify-between gap-8 md:col-span-4 md:pl-8">
                 <div>
-                  <p className="label mb-2 text-white/45">Studio</p>
+                  <p className="label mb-2 text-white/60">Studio</p>
                   <p className="text-sm leading-relaxed text-white/80">
                     Vadodara, India
                     <br />
@@ -209,7 +209,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
               </div>
             </div>
 
-            <div className="label flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-white/45">
+            <div className="label flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-white/60">
               <span>© {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE</span>
               <span>Vadodara, India</span>
             </div>
