@@ -69,7 +69,7 @@ export const CLIENTS: ClientWork[] = [
     logoSubtitle: 'HAPPINESS BREWED',
     headline: 'Turning weekend pours & live acoustic nights into city-wide cultural moments.',
     summary:
-      'End-to-end social identity, menu & cocktail graphic design, creator tasting nights, and high-velocity short-form reels engineered to keep every table booked.',
+      'End-to-end social identity, menu & cocktail graphic design, creator tasting nights, and high-velocity short-form motion engineered to keep every table booked.',
     metrics: [
       { label: 'Organic Reel Views', value: '2.4M+' },
       { label: 'Creator Activations', value: '48' },
@@ -93,7 +93,7 @@ export const CLIENTS: ClientWork[] = [
         posterFallback:
           'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=85',
         aspect: 'portrait',
-        caption: '9:16 Valentine Evening Story Reel',
+        caption: '9:16 Valentine Evening Motion Film',
       },
       {
         id: 'brewery-reel-2',
@@ -103,7 +103,7 @@ export const CLIENTS: ClientWork[] = [
         posterFallback:
           'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=1000&q=85',
         aspect: 'portrait',
-        caption: '9:16 Tropical Berry Kinetic Typography Reel',
+        caption: '9:16 Tropical Berry Kinetic Motion',
       },
       {
         id: 'brewery-photo-1',
@@ -184,7 +184,7 @@ export const CLIENTS: ClientWork[] = [
     logoSubtitle: 'ARTISAN CAFE',
     headline: 'Minimalist ritual storytelling for a serene sanctuary cafe.',
     summary:
-      'We crafted a tactile, slow-living visual direction across Instagram reels, sensory courtyard films, and lifestyle creator mornings that positioned Earthmonk as a destination.',
+      'We crafted a tactile, slow-living visual direction across short-form motion, sensory courtyard films, and lifestyle creator mornings that positioned Earthmonk as a destination.',
     metrics: [
       { label: 'Monthly Reach', value: '1.8M' },
       { label: 'Avg. Save Rate', value: '11.4%' },
@@ -764,10 +764,10 @@ export const SERVICES: ServiceItem[] = [
     title: 'Digital Marketing',
     tagline: 'Editorial content engines built for obsession and conversion.',
     description:
-      'We architect high-aesthetic social feeds, short-form video reels, paid Meta/Google acquisition funnels, and brand positioning that make hospitality, fashion, and lifestyle brands impossible to scroll past.',
+      'We architect high-aesthetic social feeds, short-form motion, paid Meta/Google acquisition funnels, and brand positioning that make hospitality, fashion, and lifestyle brands impossible to scroll past.',
     deliverables: [
       'Social Media Strategy & Direction',
-      'Reels & Short-Form Video Production',
+      'Motion & Short-Form Video Production',
       'Editorial Photography & Art Direction',
       'Paid Performance Ads & Funnel Scaling',
       'Monthly Analytics & Creative Iteration',
@@ -798,7 +798,7 @@ export const SERVICES: ServiceItem[] = [
     deliverables: [
       'Launch Nights & Brand Pop-Ups',
       'VIP Guestlist & Creator Invitations',
-      'On-Ground Real-Time Reel Coverage',
+      'On-Ground Real-Time Motion Coverage',
       'Experiential Set & Photo-Op Direction',
       'Post-Event Aftermovies & PR Buzz',
     ],

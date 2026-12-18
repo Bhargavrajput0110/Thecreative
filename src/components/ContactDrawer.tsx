@@ -241,7 +241,7 @@ export function ContactDrawer({
                       rows={3}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell us about your upcoming launch, reels, creator campaign, or event..."
+                      placeholder="Tell us about your upcoming launch, motion films, creator campaign, or event..."
                       className="w-full resize-none border-b border-[var(--border-subtle)] bg-transparent py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
                     />
                   </div>
@@ -257,7 +257,7 @@ export function ContactDrawer({
             </div>
 
             <div className="mt-8 border-t border-[var(--border-subtle)] pt-4 text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Direct · Digital · Influencer · Event Marketing
+              Vadodara, India · Digital · Influencer · Event Marketing
             </div>
           </motion.aside>
         </motion.div>

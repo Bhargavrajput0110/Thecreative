@@ -66,7 +66,7 @@ function ReelCard({
           if (!wasDragged()) onSelect();
         }}
         data-cursor="PLAY"
-        aria-label={`Play ${client.name} reel`}
+        aria-label={`Play ${client.name} motion film`}
         className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]"
       >
         <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] transition-all duration-400 group-hover:-translate-y-1.5 group-hover:border-[var(--border-strong)]">
@@ -85,7 +85,7 @@ function ReelCard({
           ) : (
             <img
               src={poster}
-              alt={`${client.name} reel`}
+              alt={`${client.name} motion`}
               loading="lazy"
               draggable={false}
               className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
@@ -165,26 +165,26 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
 
   return (
     <section
-      id="reels"
+      id="motion"
       className="bg-[var(--bg-secondary)] py-24 text-[var(--ink-primary)] md:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
-          index="03"
+          index="04"
           title="Motion"
-          aside={`${String(videoClients.length).padStart(2, '0')} Live Reels`}
+          aside={`${String(videoClients.length).padStart(2, '0')} Motion Films`}
         />
 
         <div className="mt-10 mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <h2 className="max-w-2xl font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em]">
-            Reels made to <span className="italic">stop</span> the scroll.
+            Motion made to <span className="italic">stop</span> the scroll.
           </h2>
           <div className="flex gap-2">
             <button
               type="button"
               disabled={!canPrev}
               onClick={() => step(-1)}
-              aria-label="Previous reels"
+              aria-label="Previous motion films"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)] transition-all duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--ink-primary)]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
@@ -193,7 +193,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
               type="button"
               disabled={!canNext}
               onClick={() => step(1)}
-              aria-label="Next reels"
+              aria-label="Next motion films"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)] transition-all duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--ink-primary)]"
             >
               <ArrowRight className="h-4 w-4" strokeWidth={1.5} />

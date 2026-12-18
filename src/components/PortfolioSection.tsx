@@ -79,7 +79,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
-          index="02"
+          index="03"
           title="Selected Work"
           aside={`${String(realWorkClients.length).padStart(2, '0')} Featured Campaigns`}
         />

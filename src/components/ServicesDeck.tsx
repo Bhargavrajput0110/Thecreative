@@ -93,7 +93,7 @@ export function ServicesDeck({
         className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-          <SectionLabel index="04" title="Disciplines" aside="Three core pillars" />
+          <SectionLabel index="05" title="Disciplines" aside="Three core pillars" />
 
           <div className="mt-10 mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <h2 className="font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em] text-[var(--ink-primary)]">
@@ -271,7 +271,7 @@ export function ServicesDeck({
       >
         <div className="mx-auto max-w-[1440px] px-6 md:px-14">
           <SectionLabel
-            index="05"
+            index="06"
             title="Client Roster"
             aside="Cafes, Couture, Fragrance & Florals"
           />

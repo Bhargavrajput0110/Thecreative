@@ -17,7 +17,7 @@ const CHAPTERS = [
     id: 'creators',
     num: '02',
     label: 'Creator & Lifestyle',
-    quote: 'Sun-drenched tables, tastemaker shoots and golden-hour reels that build waitlists.',
+    quote: 'Sun-drenched tables, tastemaker shoots and golden-hour motion that builds waitlists.',
     stat: 'Influencer',
     image: resolveR2Asset('clients/the-house-of-earthmonk/cover.jpg'),
   },
@@ -54,7 +54,7 @@ export function CinemaReelSpread() {
       className="bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-        <SectionLabel index="01" title="Practice" aside="Three worlds, one house" />
+        <SectionLabel index="02" title="Practice" aside="Three worlds, one house" />
 
         <h2 className="mt-10 max-w-4xl font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em]">
           We don&apos;t just post content — we choreograph{' '}

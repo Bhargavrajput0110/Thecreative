@@ -8,6 +8,7 @@ import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/EditorialMotion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { AboutSection } from './components/AboutSection';
 import { CinemaReelSpread } from './components/CinemaReelSpread';
 import { PortfolioSection } from './components/PortfolioSection';
 import { ReelsShowcase } from './components/ReelsShowcase';
@@ -97,6 +98,7 @@ function AppShell() {
           onSelectClient={(client) => setActiveClient(client)}
           onModalStateChange={setHeroReelOpen}
         />
+        <AboutSection onOpenContact={() => openContact()} />
         <CinemaReelSpread />
         <PortfolioSection onSelectClient={(client) => setActiveClient(client)} />
         <ReelsShowcase onSelectClient={(client) => setActiveClient(client)} />

@@ -11,8 +11,9 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
+  { label: 'About', href: '#about', count: '01' },
   { label: 'Work', href: '#work', count: '05' },
-  { label: 'Reels', href: '#reels', count: '03' },
+  { label: 'Motion', href: '#motion', count: '03' },
   { label: 'Services', href: '#services', count: '03' },
   { label: 'Clients', href: '#clients', count: '06' },
 ];
@@ -74,13 +75,13 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-5 md:gap-6">
+          <div className="flex items-center gap-3 md:gap-4">
             <button
               type="button"
               onClick={handleToggleMode}
               data-cursor={mode === 'day' ? 'NIGHT' : 'DAY'}
-              aria-label={`Switch to ${mode === 'day' ? 'night' : 'day'} theme (${istTimeLabel})`}
-              title="Auto IST: 10 AM – 7 PM Day · 7 PM – 10 AM Night. Click to switch now."
+              aria-label={`Switch to ${mode === 'day' ? 'night' : 'day'} theme`}
+              title="Switch theme"
               className="label inline-flex items-center gap-2 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
               {mode === 'day' ? (
@@ -88,18 +89,20 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
               ) : (
                 <Moon className="h-3 w-3" strokeWidth={1.5} />
               )}
-              <span className="hidden tabular-nums md:inline">{istTimeLabel}</span>
+              <span className="hidden tabular-nums lg:inline">{istTimeLabel}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenContact}
-              data-cursor="TALK"
-              className="label group hidden items-center gap-1.5 text-[var(--ink-primary)] sm:inline-flex"
-            >
-              <span className="editorial-link">Let&apos;s talk</span>
-              <ArrowUpRight className="h-3 w-3 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+            <Magnetic strength={0.14}>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                data-cursor="TALK"
+                className="group hidden items-center gap-1.5 rounded-full bg-[var(--inv-bg)] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-transform duration-300 hover:scale-[1.03] sm:inline-flex"
+              >
+                <span>Start a Project</span>
+                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </Magnetic>
 
             <Magnetic strength={0.2}>
               <button
@@ -178,11 +181,11 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
 
               <div className="flex flex-col justify-between gap-8 md:col-span-4 md:pl-8">
                 <div>
-                  <p className="label mb-2 text-white/45">Auto IST Theme Schedule</p>
+                  <p className="label mb-2 text-white/45">Studio</p>
                   <p className="text-sm leading-relaxed text-white/80">
-                    10:00 AM – 7:00 PM IST: Day (White)
+                    Vadodara, India
                     <br />
-                    7:00 PM – 10:00 AM IST: Night (Black)
+                    Digital · Influencer · Event Marketing
                   </p>
                 </div>
 
@@ -194,7 +197,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
                   }}
                   className="inline-flex w-fit items-center gap-3 rounded-full bg-white px-7 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#0A0A0A] transition-transform hover:scale-[1.03]"
                 >
-                  Start a Campaign
+                  Start a Project
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
@@ -202,7 +205,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
 
             <div className="label flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-white/45">
               <span>© {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE</span>
-              <span>{istTimeLabel}</span>
+              <span>Vadodara, India</span>
             </div>
           </motion.div>
         )}

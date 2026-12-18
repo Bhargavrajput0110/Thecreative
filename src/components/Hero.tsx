@@ -135,7 +135,7 @@ export function Hero({
   const headerY = useTransform(scrollYProgress, [0, 0.34], [0, -64]);
 
   // 100% GPU-composited clip-path expansion (ZERO layout thrashing!)
-  const clipTop = useTransform(scrollYProgress, [0, 0.56], [51, 0]);
+  const clipTop = useTransform(scrollYProgress, [0, 0.56], [56, 0]);
   const clipSide = useTransform(scrollYProgress, [0, 0.56], [8, 0]);
   const clipBottom = useTransform(scrollYProgress, [0, 0.56], [3, 0]);
   const clipRadius = useTransform(scrollYProgress, [0, 0.56], [18, 0]);
@@ -176,7 +176,7 @@ export function Hero({
                 initial={{ y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ duration: 1, ease: EASE }}
-                className="font-serif text-[clamp(3rem,6.8vw,6.4rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
+                className="font-serif text-[clamp(2.8rem,6.4vw,6rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
               >
                 The Creative
               </motion.h1>
@@ -188,14 +188,14 @@ export function Hero({
               transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
               className="label mt-3 text-[var(--ink-secondary)]"
             >
-              Digital · Influencer · Event Marketing
+              Vadodara, India · Digital · Influencer · Event Marketing
             </motion.p>
 
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-              className="mt-6 flex flex-wrap items-center justify-center gap-3"
+              className="mt-5 flex flex-wrap items-center justify-center gap-3"
             >
               <Magnetic strength={0.14}>
                 <button
@@ -212,11 +212,11 @@ export function Hero({
               <button
                 type="button"
                 onClick={() => setReelOpen(true)}
-                data-cursor="REEL"
+                data-cursor="MOTION"
                 className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors duration-300 hover:bg-[var(--bg-secondary)]"
               >
                 <Play className="h-3 w-3 fill-current" />
-                <span>Showreel</span>
+                <span>Watch Motion</span>
               </button>
             </motion.div>
           </motion.div>
@@ -265,7 +265,7 @@ export function Hero({
                 Culture in Motion
               </h2>
               <p className="label mt-4 text-white/80">
-                The Creative Social House
+                The Creative Social House · Vadodara, India
               </p>
               <div
                 className={`mt-7 flex flex-wrap items-center justify-center gap-3 ${
@@ -320,7 +320,7 @@ export function Hero({
                 <button
                   type="button"
                   onClick={() => setReelOpen(true)}
-                  aria-label="Open full showreel"
+                  aria-label="Open full motion film"
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
                 >
                   <Play className="ml-0.5 h-3.5 w-3.5 fill-black" />
@@ -360,7 +360,7 @@ export function Hero({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="The Creative Social House Showreel"
+            aria-label="The Creative Social House Motion Film"
             data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -378,11 +378,11 @@ export function Hero({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="label mb-4 flex items-center justify-between text-white/60">
-                <span>The Creative Social House — Showreel</span>
+                <span>The Creative Social House — Motion</span>
                 <button
                   type="button"
                   onClick={() => setReelOpen(false)}
-                  aria-label="Close showreel"
+                  aria-label="Close motion film"
                   className="inline-flex items-center gap-2 text-white transition-opacity hover:opacity-60"
                 >
                   Close <X className="h-3.5 w-3.5" />
@@ -400,7 +400,7 @@ export function Hero({
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
-                    <p className="text-2xl font-medium">Showreel coming soon</p>
+                    <p className="text-2xl font-medium">Motion film coming soon</p>
                   </div>
                 )}
               </div>

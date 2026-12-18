@@ -52,7 +52,7 @@ function SlideViewer({ asset }: { asset: MediaAsset }) {
           </div>
           <p className="font-serif text-2xl md:text-3xl">{asset.caption}</p>
           <p className="mt-2 max-w-sm text-xs text-white/75">
-            Preview reel available in our private agency deck — request access below.
+            Preview film available in our private agency deck — request access below.
           </p>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function ClientCaseModal({
                   ) : (
                     <ImageIcon className="h-3 w-3" />
                   )}
-                  {activeSlide.type === 'video' ? 'Campaign Reel' : 'Editorial Still'}
+                  {activeSlide.type === 'video' ? 'Campaign Motion' : 'Editorial Still'}
                 </div>
               </div>
 

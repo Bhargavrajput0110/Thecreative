@@ -45,11 +45,14 @@ export function Footer({ onOpenContact }: FooterProps) {
           <BrandLogo variant="auto" size="sm" />
 
           <div className="label flex flex-wrap items-center gap-6 text-[var(--ink-secondary)]">
+            <a href="#about" className="editorial-link text-[var(--ink-primary)]">
+              About
+            </a>
             <a href="#work" className="editorial-link text-[var(--ink-primary)]">
               Work
             </a>
-            <a href="#reels" className="editorial-link text-[var(--ink-primary)]">
-              Reels
+            <a href="#motion" className="editorial-link text-[var(--ink-primary)]">
+              Motion
             </a>
             <a href="#services" className="editorial-link text-[var(--ink-primary)]">
               Services
@@ -60,7 +63,7 @@ export function Footer({ onOpenContact }: FooterProps) {
           </div>
 
           <p className="label text-[var(--ink-muted)]">
-            © {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE · Auto IST Day/Night
+            © {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE · Vadodara, India
           </p>
         </div>
       </div>
