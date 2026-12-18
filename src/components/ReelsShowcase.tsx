@@ -87,6 +87,7 @@ function ReelCard({
               src={poster}
               alt={`${client.name} motion`}
               loading="lazy"
+              decoding="async"
               draggable={false}
               className="media-grade h-full w-full object-cover group-hover:scale-[1.04]"
             />
@@ -208,7 +209,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
   return (
     <section
       id="motion"
-      className="bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="cv-auto bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel

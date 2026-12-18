@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import Lenis from 'lenis';
-import { cancelFrame, frame } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { VenomTransition } from './components/VenomTransition';
 import { Preloader } from './components/Preloader';
@@ -28,31 +26,7 @@ function AppShell() {
   const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [heroReelOpen, setHeroReelOpen] = useState(false);
 
-  const lenisRef = useRef<Lenis | null>(null);
-
-  // Sync Lenis directly into Framer Motion's frameloop so useScroll() is frame-locked
-  useEffect(() => {
-    const lenis = new Lenis({
-      autoRaf: false,
-      duration: 1.05,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
-    lenisRef.current = lenis;
-
-    const update = ({ timestamp }: { timestamp: number }) => {
-      lenis.raf(timestamp);
-    };
-    frame.update(update, true);
-
-    return () => {
-      cancelFrame(update);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
-
-  // True Lenis + body scroll-lock during preloader and whenever any overlay is open
+  // Native compositor scroll lock during preloader and modals (zero JS wheel hijack)
   const anyOverlayOpen =
     !preloaderDone ||
     Boolean(activeClient) ||
@@ -61,14 +35,7 @@ function AppShell() {
     heroReelOpen;
 
   useEffect(() => {
-    const lenis = lenisRef.current;
-    if (anyOverlayOpen) {
-      lenis?.stop();
-      document.body.style.overflow = 'hidden';
-    } else {
-      lenis?.start();
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = anyOverlayOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };

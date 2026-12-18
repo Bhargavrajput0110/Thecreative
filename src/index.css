@@ -36,7 +36,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
     font-weight: 400;
     font-variant-numeric: lining-nums tabular-nums;
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
     scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -47,6 +47,12 @@
     background-color: var(--bg-primary);
     color: var(--ink-primary);
   }
+}
+
+/* Skip offscreen layout & paint for below-the-fold sections */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 /* Smooth GPU-composited media zoom (will-change only on active hover) */

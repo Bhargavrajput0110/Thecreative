@@ -25,6 +25,7 @@ function CardImage({ client }: { client: ClientWork }) {
       src={src}
       alt={client.name}
       loading="lazy"
+      decoding="async"
       draggable={false}
       onError={() => !errored && setErrored(true)}
       className={`media-grade h-full w-full object-cover ${
@@ -57,6 +58,8 @@ function ClientLogoTile({
         <img
           src={src}
           alt={client.name}
+          loading="lazy"
+          decoding="async"
           onError={() => setErr(true)}
           style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
           className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
@@ -128,7 +131,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   return (
     <section
       id="work"
-      className="bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="cv-auto bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel

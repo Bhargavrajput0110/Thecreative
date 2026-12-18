@@ -3,7 +3,6 @@ import {
   motion,
   AnimatePresence,
   useInView,
-  useMotionTemplate,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -141,12 +140,9 @@ export function Hero({
   const headerOpacity = useTransform(scrollYProgress, [0, 0.34], [1, 0]);
   const headerY = useTransform(scrollYProgress, [0, 0.34], [0, -64]);
 
-  // 100% GPU-composited clip-path expansion (ZERO layout thrashing!)
-  const clipTop = useTransform(scrollYProgress, [0, 0.56], [56, 0]);
-  const clipSide = useTransform(scrollYProgress, [0, 0.56], [8, 0]);
-  const clipBottom = useTransform(scrollYProgress, [0, 0.56], [3, 0]);
-  const clipRadius = useTransform(scrollYProgress, [0, 0.56], [18, 0]);
-  const reelClipPath = useMotionTemplate`inset(${clipTop}% ${clipSide}% ${clipBottom}% ${clipSide}% round ${clipRadius}px)`;
+  // 100% GPU-composited transform expansion (ZERO clip-path / border-radius software rasterization!)
+  const stageScale = useTransform(scrollYProgress, [0, 0.56], [0.86, 1.03]);
+  const stageY = useTransform(scrollYProgress, [0, 0.56], ['46%', '0%']);
 
   // Scrim + distinct foreground editorial statement over full-screen reel
   const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.58], [0.18, 0.56]);
@@ -170,8 +166,8 @@ export function Hero({
       id="top"
       className="relative bg-[var(--bg-primary)] text-[var(--ink-primary)]"
     >
-      {/* STICKY GPU-COMPOSITED FULL-SCREEN REEL EXPANSION RUNWAY */}
-      <div ref={runwayRef} className="relative h-[210vh]">
+      {/* STICKY GPU-COMPOSITED FULL-SCREEN MOTION EXPANSION RUNWAY */}
+      <div ref={runwayRef} className="relative h-[185vh]">
         <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center overflow-hidden">
           {/* Initial Centered Editorial Header */}
           <motion.div
@@ -228,10 +224,10 @@ export function Hero({
             </motion.div>
           </motion.div>
 
-          {/* Full-Bleed Stage Clipped via GPU clip-path (60fps zero-jank expansion) */}
+          {/* Full-Bleed Stage Expanded via Pure GPU transform (zero clip-path software raster!) */}
           <motion.div
-            style={{ clipPath: reelClipPath }}
-            className="absolute inset-0 z-20 overflow-hidden bg-[#0E0E0E] will-change-[clip-path]"
+            style={{ scale: stageScale, y: stageY }}
+            className="absolute inset-0 z-20 origin-center overflow-hidden rounded-2xl bg-[#0E0E0E] will-change-transform"
           >
             {isR2Configured && inlineVideoSrc && !inlineVideoErr ? (
               <video
@@ -250,26 +246,32 @@ export function Hero({
               <img
                 src={resolveR2Asset(featured.cover.r2Key)}
                 alt={featured.name}
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             )}
-
-            {/* Accessible full-stage trigger for keyboard & pointer */}
-            <button
-              type="button"
-              onClick={() => setReelOpen(true)}
-              aria-label="Play full motion film"
-              data-cursor="PLAY"
-              className="absolute inset-0 z-[5] cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
-            />
 
             {/* Dynamic dark cinema scrim */}
             <motion.div
               style={{ opacity: scrimOpacity }}
               className="pointer-events-none absolute inset-0 bg-black"
             />
+          </motion.div>
 
-            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN REEL */}
+          {/* Accessible full-stage trigger + crisp unscaled foreground overlay */}
+          <div className="pointer-events-none absolute inset-0 z-30">
+            <button
+              type="button"
+              onClick={() => setReelOpen(true)}
+              aria-label="Play full motion film"
+              data-cursor="PLAY"
+              className={`absolute inset-0 z-[5] cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80 ${
+                barInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+              tabIndex={barInteractive ? 0 : -1}
+            />
+
+            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN MOTION */}
             <motion.div
               style={{ opacity: overlayTextOpacity, y: overlayTextY }}
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16 text-center text-white will-change-transform"
@@ -346,7 +348,7 @@ export function Hero({
                 </button>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

@@ -3,22 +3,16 @@ import {
   motion,
   useInView,
   useScroll,
-  useSpring,
 } from 'framer-motion';
 
-/** Razor-thin editorial scroll progress line pinned to viewport top */
+/** Razor-thin editorial scroll progress line pinned to viewport top (direct 1:1 GPU scaleX) */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   return (
     <motion.div
-      style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 z-[120] h-[2px] origin-left bg-[var(--ink-primary)]"
+      style={{ scaleX: scrollYProgress }}
+      className="fixed top-0 left-0 right-0 z-[120] h-[2px] origin-left bg-[var(--ink-primary)] will-change-transform"
     />
   );
 }

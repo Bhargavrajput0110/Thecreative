@@ -4,7 +4,6 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
-  useSpring,
 } from 'framer-motion';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { EASE } from '../lib/motion';
@@ -40,11 +39,6 @@ export function ScrollCompanion({
   const [atBottom, setAtBottom] = useState(false);
 
   const { scrollY, scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const show = latest > 260;
@@ -128,7 +122,7 @@ export function ScrollCompanion({
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: 10, scale: 0.96 }}
                 transition={{ duration: 0.28, ease: EASE }}
-                className="mb-3 w-52 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-primary)]/92 p-3 text-[var(--ink-primary)] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.28)] backdrop-blur-xl"
+                className="mb-3 w-52 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-primary)] p-3 text-[var(--ink-primary)] shadow-[0_20px_50px_-18px_rgba(0,0,0,0.25)]"
               >
                 <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                   <span className="label text-[var(--ink-muted)]">Index</span>
@@ -196,7 +190,7 @@ export function ScrollCompanion({
                 : `Current section ${activeChapter.num} ${activeChapter.label}. Toggle chapter navigator`
             }
             data-cursor={atBottom ? 'TOP' : activeChapter.num}
-            className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 text-[var(--ink-primary)] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.28)] backdrop-blur-xl transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]"
+            className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--ink-primary)] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.24)] transition-transform duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]"
           >
             {/* Live 60fps SVG Scroll Progress Ring */}
             <svg
@@ -221,7 +215,7 @@ export function ScrollCompanion({
                 stroke="currentColor"
                 strokeWidth="1.75"
                 strokeLinecap="round"
-                style={{ pathLength: smoothProgress }}
+                style={{ pathLength: scrollYProgress }}
               />
             </svg>
 

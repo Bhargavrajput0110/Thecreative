@@ -44,7 +44,7 @@ export function ServicesDeck({ onOpenContact }: ServicesDeckProps) {
   return (
     <section
       id="services"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="cv-auto border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="04" title="Disciplines" aside="Three core pillars" />
@@ -167,6 +167,7 @@ export function ServicesDeck({ onOpenContact }: ServicesDeckProps) {
                                 src={SERVICE_VISUALS[idx].src}
                                 alt={`${service.title} — ${SERVICE_VISUALS[idx].clientName}`}
                                 loading="lazy"
+                                decoding="async"
                                 className="aspect-[16/10] w-full object-cover object-top"
                               />
                             </div>
@@ -188,6 +189,8 @@ export function ServicesDeck({ onOpenContact }: ServicesDeckProps) {
                       key={stageVisual.src}
                       src={stageVisual.src}
                       alt={stageService.title}
+                      loading="lazy"
+                      decoding="async"
                       initial={{ opacity: 0, scale: 1.05 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}

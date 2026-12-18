@@ -22,7 +22,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="cv-auto border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="05" title="About" aside="Vadodara, India" />
@@ -101,6 +101,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
                     src={leadFrame}
                     alt="Firangii Gujarati editorial shoot — The Creative Social House"
                     loading="lazy"
+                    decoding="async"
                     className="media-grade h-full w-full object-cover object-center"
                   />
                 </div>
@@ -115,6 +116,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
                     src={detailFrame}
                     alt="The Brewery hospitality campaign — The Creative Social House"
                     loading="lazy"
+                    decoding="async"
                     className="media-grade h-full w-full object-cover object-center"
                   />
                 </div>

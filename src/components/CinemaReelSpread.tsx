@@ -42,8 +42,7 @@ export function CinemaReelSpread() {
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const scale = useTransform(scrollYProgress, [0.05, 0.45], [0.94, 1]);
-  const innerScale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
+  const innerScale = useTransform(scrollYProgress, [0, 1], [1.08, 1]);
 
   const active = CHAPTERS[idx];
 
@@ -51,7 +50,7 @@ export function CinemaReelSpread() {
     <section
       id="cinema"
       ref={ref}
-      className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="cv-auto border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="01" title="Practice" aside="Three worlds, one house" />
@@ -61,26 +60,25 @@ export function CinemaReelSpread() {
           <span className="italic">desire</span>, footfall and word of mouth.
         </h2>
 
-        {/* GPU-only scroll-scaling bordered cinema viewport */}
-        <motion.div
-          style={{ scale }}
-          className="mt-12 aspect-[16/10] w-full origin-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.22)] will-change-transform md:mt-16 md:aspect-[21/9]"
-        >
+        {/* Single-layer GPU-only cinema viewport */}
+        <div className="mt-12 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.2)] md:mt-16 md:aspect-[21/9]">
           <motion.div style={{ scale: innerScale }} className="relative h-full w-full will-change-transform">
             <AnimatePresence initial={false}>
               <motion.img
                 key={active.id}
                 src={active.image}
                 alt={active.label}
+                loading="lazy"
+                decoding="async"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.6, ease: EASE }}
+                transition={{ duration: 0.45, ease: EASE }}
                 className="absolute inset-0 h-full w-full object-cover object-center"
               />
             </AnimatePresence>
           </motion.div>
-        </motion.div>
+        </div>
 
         {/* Editorial chapter index */}
         <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
