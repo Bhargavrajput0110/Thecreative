@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ContactDrawerProps {
   open: boolean;
@@ -39,6 +40,20 @@ export function ContactDrawer({
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(initialNote);
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useDialogFocus(open, drawerRef);
+
+  const handleResetAndClose = useCallback(() => {
+    setSubmitted(false);
+    setCopied(false);
+    setName('');
+    setBrand('');
+    setEmail('');
+    setMessage('');
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,18 +62,22 @@ export function ContactDrawer({
       setSelectedServices([initialService]);
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (submitted) handleResetAndClose();
+        else onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, initialNote, initialService, onClose]);
+  }, [open, initialNote, initialService, onClose, submitted, handleResetAndClose]);
 
   const toggleService = (service: string) => {
-    setSelectedServices((prev) =>
-      prev.includes(service)
-        ? prev.filter((item) => item !== service)
-        : [...prev, service]
-    );
+    setSelectedServices((prev) => {
+      if (prev.includes(service)) {
+        return prev.length === 1 ? prev : prev.filter((item) => item !== service);
+      }
+      return [...prev, service];
+    });
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -66,13 +85,21 @@ export function ContactDrawer({
     setSubmitted(true);
   };
 
-  const handleResetAndClose = () => {
-    setSubmitted(false);
-    setName('');
-    setBrand('');
-    setEmail('');
-    setMessage('');
-    onClose();
+  const handleCopyBrief = () => {
+    const summary = [
+      `Name: ${name}`,
+      `Brand: ${brand}`,
+      `Contact: ${email}`,
+      `Industry: ${vertical}`,
+      `Services: ${selectedServices.join(', ')}`,
+      message ? `Goals: ${message}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    navigator.clipboard?.writeText(summary).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {});
   };
 
   return (
@@ -86,6 +113,8 @@ export function ContactDrawer({
           onClick={submitted ? handleResetAndClose : onClose}
         >
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Start a project brief"
@@ -119,22 +148,39 @@ export function ContactDrawer({
                     Brief Received.
                   </h3>
                   <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    Thank you, {name || 'partner'}. Our creative directors will
-                    reach out within 24 hours with a tailored campaign direction
-                    for {brand || 'your brand'}.
+                    Thank you, {name || 'partner'}. Our creative directors in
+                    Vadodara will reach out within 24 hours with a tailored
+                    campaign direction for {brand || 'your brand'}.
                   </p>
-                  <button
-                    type="button"
-                    onClick={handleResetAndClose}
-                    className="mt-8 rounded-full bg-[var(--inv-bg)] px-8 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[var(--inv-ink)] transition-opacity hover:opacity-85"
-                  >
-                    Back to Showcase
-                  </button>
+                  <div className="mx-auto mt-6 max-w-sm rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 text-left text-xs text-[var(--ink-secondary)]">
+                    <p className="label text-[var(--ink-muted)]">Brief Summary</p>
+                    <p className="mt-2 text-[var(--ink-primary)]">
+                      {selectedServices.join(' · ')}
+                    </p>
+                    <p className="mt-1">{vertical}</p>
+                  </div>
+                  <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleCopyBrief}
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-secondary)]"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      {copied ? 'Copied' : 'Copy Brief'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetAndClose}
+                      className="rounded-full bg-[var(--inv-bg)] px-7 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[var(--inv-ink)] transition-opacity hover:opacity-85"
+                    >
+                      Back to Showcase
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.16em] text-[#737373]">
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                       Start a Project
                     </p>
                     <h3 className="mt-1 font-serif text-4xl font-normal text-[var(--ink-primary)]">
@@ -195,10 +241,14 @@ export function ContactDrawer({
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
+                      <label
+                        htmlFor="brief-name"
+                        className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]"
+                      >
                         Your Name *
                       </label>
                       <input
+                        id="brief-name"
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -207,10 +257,14 @@ export function ContactDrawer({
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
+                      <label
+                        htmlFor="brief-brand"
+                        className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]"
+                      >
                         Brand / Cafe Name *
                       </label>
                       <input
+                        id="brief-brand"
                         required
                         value={brand}
                         onChange={(e) => setBrand(e.target.value)}
@@ -221,10 +275,14 @@ export function ContactDrawer({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
+                    <label
+                      htmlFor="brief-contact"
+                      className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]"
+                    >
                       Email or Phone *
                     </label>
                     <input
+                      id="brief-contact"
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -234,10 +292,14 @@ export function ContactDrawer({
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]">
+                    <label
+                      htmlFor="brief-goals"
+                      className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-[var(--ink-secondary)]"
+                    >
                       Campaign Goals
                     </label>
                     <textarea
+                      id="brief-goals"
                       rows={3}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}

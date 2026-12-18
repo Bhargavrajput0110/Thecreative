@@ -4,7 +4,6 @@ import { resolveR2Asset } from '../lib/r2';
 import { EASE } from '../lib/motion';
 import { SectionLabel } from './SectionLabel';
 import { Magnetic } from './Magnetic';
-import { TiltCard } from './TiltCard';
 
 interface AboutSectionProps {
   onOpenContact: () => void;
@@ -17,12 +16,13 @@ const STUDIO_PILLARS = [
 ];
 
 export function AboutSection({ onOpenContact }: AboutSectionProps) {
-  const studioImage = resolveR2Asset('clients/the-house-of-earthmonk/cover.jpg');
+  const leadFrame = resolveR2Asset('clients/firangii-gujarati/cover.jpg');
+  const detailFrame = resolveR2Asset('clients/the-brewery/photo-1.jpg');
 
   return (
     <section
       id="about"
-      className="border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="01" title="About" aside="Vadodara, India" />
@@ -86,7 +86,7 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
             </div>
           </motion.div>
 
-          {/* Right 5 Columns — Bordered Editorial Frame */}
+          {/* Right 5 Columns — Asymmetric Studio Contact Sheet (distinct from ServicesDeck) */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -94,23 +94,35 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
             transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
             className="lg:col-span-5"
           >
-            <TiltCard maxTilt={5}>
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_65px_-24px_rgba(0,0,0,0.22)]">
-                <img
-                  src={studioImage}
-                  alt="The Creative Social House — Vadodara, India"
-                  loading="lazy"
-                  className="media-grade h-full w-full object-cover object-center"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <div className="absolute right-6 bottom-6 left-6 text-white">
-                  <p className="label text-white/75">The Creative Social House</p>
-                  <p className="mt-1 font-serif text-2xl font-light italic">
-                    Vadodara, India
-                  </p>
+            <div className="grid grid-cols-12 items-end gap-4">
+              <div className="col-span-8">
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                  <img
+                    src={leadFrame}
+                    alt="Firangii Gujarati editorial shoot — The Creative Social House"
+                    loading="lazy"
+                    className="media-grade h-full w-full object-cover object-center"
+                  />
                 </div>
+                <p className="label mt-3 text-[var(--ink-muted)]">
+                  01 / Editorial Direction · Firangii Gujarati
+                </p>
               </div>
-            </TiltCard>
+
+              <div className="col-span-4 pb-8">
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
+                  <img
+                    src={detailFrame}
+                    alt="The Brewery hospitality campaign — The Creative Social House"
+                    loading="lazy"
+                    className="media-grade h-full w-full object-cover object-center"
+                  />
+                </div>
+                <p className="label mt-2.5 text-[var(--ink-muted)]">
+                  02 / The Brewery
+                </p>
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>

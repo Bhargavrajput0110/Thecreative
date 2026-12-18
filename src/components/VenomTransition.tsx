@@ -57,6 +57,7 @@ export function VenomTransition() {
     const startTime = performance.now();
     let peaked = false;
     let rafId = 0;
+    canvas.style.opacity = '1';
 
     const drawBlob = (progress: number, alpha: number) => {
       ctx.clearRect(0, 0, w, h);
@@ -163,27 +164,32 @@ export function VenomTransition() {
         const p = t / peakFraction;
         drawBlob(p, 1);
       } else {
-        // Flip underlying theme at exact peak of full-screen coverage
+        // Flip underlying theme at exact peak of full-screen coverage; draw sealed peak once
         if (!peaked) {
           peaked = true;
+          drawBlob(1, 1);
           onVenomPeak();
         }
-        // Phase 2: Liquid recedes & dissolves cleanly to reveal new theme
+        // Phase 2: Pure GPU compositor opacity fade (no per-frame 2D canvas redraw)
         const fadeProgress = (t - peakFraction) / (1 - peakFraction);
         const smoothFade = 1 - fadeProgress * fadeProgress;
-        drawBlob(1, Math.max(0, smoothFade));
+        canvas.style.opacity = String(Math.max(0, smoothFade));
       }
 
       if (t < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
         ctx.clearRect(0, 0, w, h);
+        canvas.style.opacity = '1';
         onVenomComplete();
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      canvas.style.opacity = '1';
+    };
   }, [venomState, onVenomPeak, onVenomComplete]);
 
   if (!venomState?.active) return null;

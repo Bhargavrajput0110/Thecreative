@@ -51,7 +51,7 @@ export function CinemaReelSpread() {
     <section
       id="cinema"
       ref={ref}
-      className="bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
+      className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="02" title="Practice" aside="Three worlds, one house" />
@@ -106,7 +106,7 @@ export function CinemaReelSpread() {
                   <span>{ch.stat}</span>
                 </div>
                 <p
-                  className={`mt-5 font-serif text-[28px] font-light leading-tight transition-colors duration-400 ${
+                  className={`mt-5 font-serif text-[28px] font-light leading-tight transition-colors duration-300 ${
                     selected
                       ? 'text-[var(--ink-primary)]'
                       : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]'
@@ -115,7 +115,7 @@ export function CinemaReelSpread() {
                   {ch.label}
                 </p>
                 <p
-                  className={`mt-3 max-w-xs text-[14px] leading-relaxed transition-opacity duration-400 ${
+                  className={`mt-3 max-w-xs text-[14px] leading-relaxed transition-opacity duration-300 ${
                     selected ? 'opacity-100' : 'opacity-50'
                   } text-[var(--ink-secondary)]`}
                 >

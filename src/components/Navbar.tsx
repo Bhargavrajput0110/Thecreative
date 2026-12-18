@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Moon, Sun, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { Magnetic } from './Magnetic';
 import { useTheme } from '../context/ThemeContext';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface NavbarProps {
   onOpenContact: () => void;
@@ -22,6 +23,9 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
   const { mode, istTimeLabel, triggerThemeChange } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocus(menuOpen, menuRef);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -52,7 +56,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
     <>
       <header className="pointer-events-none fixed top-0 left-0 right-0 z-50 px-4 pt-4 md:px-8 md:pt-5">
         <div
-          className={`pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between rounded-full border pl-5 pr-2 backdrop-blur-2xl backdrop-saturate-[1.8] transition-all duration-700 md:pl-6 ${scrolled ? 'py-1.5' : 'py-2'
+          className={`pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between rounded-full border pl-5 pr-2 backdrop-blur-xl backdrop-saturate-[1.6] transition-[padding,background-color,border-color,box-shadow] duration-500 md:pl-6 ${scrolled ? 'py-1.5' : 'py-2'
             } ${mode === 'day'
               ? 'border-black/[0.06] bg-[#FAF9F6]/60 shadow-[0_8px_32px_-16px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.8)]'
               : 'border-white/[0.08] bg-[#0B0B0A]/55 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)]'
@@ -124,6 +128,8 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation menu"

@@ -69,7 +69,7 @@ function ReelCard({
         aria-label={`Play ${client.name} motion film`}
         className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]"
       >
-        <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] transition-all duration-400 group-hover:-translate-y-1.5 group-hover:border-[var(--border-strong)]">
+        <div className="relative aspect-[9/16] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] transition-[transform,border-color] duration-300 group-hover:-translate-y-1.5 group-hover:border-[var(--border-strong)]">
           {live ? (
             <video
               ref={videoRef}
@@ -116,7 +116,7 @@ function ReelCard({
         </div>
 
         <div className="mt-4 flex items-baseline justify-between gap-3">
-          <h3 className="font-serif text-2xl font-light transition-all duration-400 group-hover:italic">
+          <h3 className="font-serif text-2xl font-light transition-colors duration-300 group-hover:italic">
             {client.name}
           </h3>
           <span className="label text-[var(--ink-muted)]">{client.index}</span>
@@ -134,13 +134,13 @@ function ReelCard({
 export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const [isDraggingUI, setIsDraggingUI] = useState(false);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
   const movedRef = useRef(false);
   const startX = useRef(0);
   const startLeft = useRef(0);
   const rafScrollRef = useRef<number | null>(null);
+  const boundsRafRef = useRef<number | null>(null);
   const targetLeftRef = useRef(0);
 
   const videoClients = CLIENTS.filter(
@@ -154,11 +154,53 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   }, []);
 
+  const scheduleSyncBounds = useCallback(() => {
+    if (boundsRafRef.current !== null) return;
+    boundsRafRef.current = requestAnimationFrame(() => {
+      boundsRafRef.current = null;
+      syncBounds();
+    });
+  }, [syncBounds]);
+
+  const stopDragging = useCallback(() => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    if (scroller.current) {
+      scroller.current.classList.remove('snap-none');
+      scroller.current.classList.add('snap-x');
+    }
+  }, []);
+
   useEffect(() => {
     syncBounds();
     window.addEventListener('resize', syncBounds);
-    return () => window.removeEventListener('resize', syncBounds);
-  }, [syncBounds]);
+
+    const onWindowMove = (e: MouseEvent) => {
+      if (!dragging.current || !scroller.current) return;
+      const delta = e.pageX - startX.current;
+      if (Math.abs(delta) > 6) movedRef.current = true;
+      targetLeftRef.current = startLeft.current - delta * 1.25;
+      if (rafScrollRef.current === null) {
+        rafScrollRef.current = requestAnimationFrame(() => {
+          if (scroller.current) {
+            scroller.current.scrollLeft = targetLeftRef.current;
+          }
+          rafScrollRef.current = null;
+        });
+      }
+    };
+
+    window.addEventListener('mousemove', onWindowMove, { passive: true });
+    window.addEventListener('mouseup', stopDragging, { passive: true });
+
+    return () => {
+      window.removeEventListener('resize', syncBounds);
+      window.removeEventListener('mousemove', onWindowMove);
+      window.removeEventListener('mouseup', stopDragging);
+      if (rafScrollRef.current !== null) cancelAnimationFrame(rafScrollRef.current);
+      if (boundsRafRef.current !== null) cancelAnimationFrame(boundsRafRef.current);
+    };
+  }, [syncBounds, stopDragging]);
 
   const step = (dir: -1 | 1) =>
     scroller.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
@@ -166,7 +208,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
   return (
     <section
       id="motion"
-      className="bg-[var(--bg-secondary)] py-24 text-[var(--ink-primary)] md:py-32"
+      className="bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
@@ -204,41 +246,18 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
 
       <div
         ref={scroller}
-        onScroll={syncBounds}
+        onScroll={scheduleSyncBounds}
         onMouseDown={(e) => {
           if (!scroller.current) return;
           dragging.current = true;
-          setIsDraggingUI(true);
+          scroller.current.classList.remove('snap-x');
+          scroller.current.classList.add('snap-none');
           movedRef.current = false;
           startX.current = e.pageX;
           startLeft.current = scroller.current.scrollLeft;
         }}
-        onMouseMove={(e) => {
-          if (!dragging.current || !scroller.current) return;
-          const delta = e.pageX - startX.current;
-          if (Math.abs(delta) > 6) movedRef.current = true;
-          targetLeftRef.current = startLeft.current - delta * 1.25;
-          if (!rafScrollRef.current) {
-            rafScrollRef.current = requestAnimationFrame(() => {
-              if (scroller.current) {
-                scroller.current.scrollLeft = targetLeftRef.current;
-              }
-              rafScrollRef.current = null;
-            });
-          }
-        }}
-        onMouseUp={() => {
-          dragging.current = false;
-          setIsDraggingUI(false);
-        }}
-        onMouseLeave={() => {
-          dragging.current = false;
-          setIsDraggingUI(false);
-        }}
         style={{ scrollbarWidth: 'none' }}
-        className={`flex cursor-grab gap-6 overflow-x-auto px-6 pb-4 select-none active:cursor-grabbing md:gap-9 md:px-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] [&::-webkit-scrollbar]:hidden ${
-          isDraggingUI ? 'snap-none' : 'snap-x'
-        }`}
+        className="flex snap-x cursor-grab gap-6 overflow-x-auto px-6 pb-4 select-none active:cursor-grabbing md:gap-9 md:px-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] [&::-webkit-scrollbar]:hidden"
       >
         {videoClients.map((client, idx) => (
           <ReelCard

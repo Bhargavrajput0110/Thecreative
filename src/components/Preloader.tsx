@@ -19,6 +19,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     const start = performance.now();
     const duration = 1100;
     let rafId = 0;
+    let doneTimer = 0;
 
     const tick = (now: number) => {
       const ratio = Math.min(1, (now - start) / duration);
@@ -33,19 +34,21 @@ export function Preloader({ onComplete }: PreloaderProps) {
       if (ratio < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        window.setTimeout(() => {
+        doneTimer = window.setTimeout(() => {
           setDone(true);
-          window.setTimeout(onComplete, 620);
         }, 140);
       }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [onComplete]);
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (doneTimer) window.clearTimeout(doneTimer);
+    };
+  }, []);
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onComplete}>
       {!done && (
         <motion.div
           initial={{ y: 0 }}

@@ -13,6 +13,7 @@ import { CLIENTS, type ClientWork } from '../data/clients';
 import { isR2Configured, resolveR2Asset, SHOWREEL_R2_KEY } from '../lib/r2';
 import { EASE } from '../lib/motion';
 import { Magnetic } from './Magnetic';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface HeroProps {
   onOpenContact: () => void;
@@ -95,7 +96,10 @@ export function Hero({
 
   const runwayRef = useRef<HTMLDivElement>(null);
   const inlineVideoRef = useRef<HTMLVideoElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const isHeroInView = useInView(runwayRef, { margin: '200px 0px 200px 0px' });
+
+  useDialogFocus(reelOpen, modalRef);
 
   // Pause hero video automatically when scrolled past or when modal is open
   useEffect(() => {
@@ -169,7 +173,7 @@ export function Hero({
           {/* Initial Centered Editorial Header */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-20 text-center will-change-transform md:pt-24"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-16 text-center will-change-transform sm:pt-20 md:pt-24"
           >
             <div className="overflow-hidden">
               <motion.h1
@@ -195,7 +199,7 @@ export function Hero({
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-              className="mt-5 flex flex-wrap items-center justify-center gap-3"
+              className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:mt-5"
             >
               <Magnetic strength={0.14}>
                 <button
@@ -236,19 +240,25 @@ export function Hero({
                 muted
                 loop
                 playsInline
-                onClick={() => setReelOpen(true)}
                 onError={() => setInlineVideoErr(true)}
-                data-cursor="PLAY"
-                className="h-full w-full cursor-pointer object-cover"
+                className="h-full w-full object-cover"
               />
             ) : (
               <img
                 src={resolveR2Asset(featured.cover.r2Key)}
                 alt={featured.name}
-                onClick={() => setReelOpen(true)}
-                className="h-full w-full cursor-pointer object-cover"
+                className="h-full w-full object-cover"
               />
             )}
+
+            {/* Accessible full-stage trigger for keyboard & pointer */}
+            <button
+              type="button"
+              onClick={() => setReelOpen(true)}
+              aria-label="Play full motion film"
+              data-cursor="PLAY"
+              className="absolute inset-0 z-[5] cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/80"
+            />
 
             {/* Dynamic dark cinema scrim */}
             <motion.div
@@ -261,7 +271,7 @@ export function Hero({
               style={{ opacity: overlayTextOpacity, y: overlayTextY }}
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16 text-center text-white will-change-transform"
             >
-              <h2 className="font-serif text-[clamp(3rem,7.4vw,7rem)] font-light italic leading-[0.92] tracking-[-0.02em] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]">
+              <h2 className="font-serif text-[clamp(3rem,7.4vw,7rem)] font-light italic leading-[0.92] tracking-[-0.02em] text-white [text-shadow:0_6px_30px_rgba(0,0,0,0.45)]">
                 Culture in Motion
               </h2>
               <p className="label mt-4 text-white/80">
@@ -358,6 +368,8 @@ export function Hero({
       <AnimatePresence>
         {reelOpen && (
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="The Creative Social House Motion Film"
@@ -399,8 +411,21 @@ export function Hero({
                     className="h-full w-full object-contain"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
-                    <p className="text-2xl font-medium">Motion film coming soon</p>
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-6 text-center text-white">
+                    <p className="font-serif text-3xl font-light italic">
+                      Motion film coming soon
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReelOpen(false);
+                        onOpenContact();
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#0E0E0E] transition-transform hover:scale-[1.03]"
+                    >
+                      Request Private Reel
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 )}
               </div>

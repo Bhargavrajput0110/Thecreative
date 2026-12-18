@@ -62,7 +62,7 @@ export function TiltCard({
           rotateY,
           transformStyle: 'preserve-3d',
         }}
-        className="relative h-full w-full will-change-transform"
+        className="relative h-full w-full group-hover:will-change-transform"
       >
         {children}
         <div
@@ -76,7 +76,7 @@ export function TiltCard({
               background:
                 'radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 62%)',
             }}
-            className="h-full w-full scale-150 will-change-transform"
+            className="h-full w-full scale-150 group-hover:will-change-transform"
           />
         </div>
       </motion.div>

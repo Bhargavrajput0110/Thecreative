@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Film, Image as ImageIcon, X } from 'lucide-react';
 import type { ClientWork, MediaAsset } from '../data/clients';
 import { isR2Configured, resolveR2Asset } from '../lib/r2';
+import { useDialogFocus } from '../hooks/useDialogFocus';
 
 interface ClientCaseModalProps {
   client: ClientWork | null;
@@ -81,6 +82,9 @@ export function ClientCaseModal({
 }: ClientCaseModalProps) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [logoFailed, setLogoFailed] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocus(Boolean(client), modalRef);
 
   useEffect(() => {
     setSlideIndex(0);
@@ -119,6 +123,8 @@ export function ClientCaseModal({
           onClick={onClose}
         >
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={`${client.name} case study`}

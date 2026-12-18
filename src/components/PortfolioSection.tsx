@@ -43,6 +43,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
   const railRef = useRef<HTMLDivElement>(null);
+  const boundsRafRef = useRef<number | null>(null);
 
   const realWorkClients = CLIENTS.filter((c) => c.hasRealMedia);
   const availableCategories: Array<'All' | ClientCategory> = [
@@ -62,10 +63,21 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
   }, []);
 
+  const scheduleSyncBounds = useCallback(() => {
+    if (boundsRafRef.current !== null) return;
+    boundsRafRef.current = requestAnimationFrame(() => {
+      boundsRafRef.current = null;
+      syncScrollBounds();
+    });
+  }, [syncScrollBounds]);
+
   useEffect(() => {
     syncScrollBounds();
     window.addEventListener('resize', syncScrollBounds);
-    return () => window.removeEventListener('resize', syncScrollBounds);
+    return () => {
+      window.removeEventListener('resize', syncScrollBounds);
+      if (boundsRafRef.current !== null) cancelAnimationFrame(boundsRafRef.current);
+    };
   }, [filtered.length, syncScrollBounds]);
 
   const scrollRail = (dir: -1 | 1) => {
@@ -75,7 +87,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   return (
     <section
       id="work"
-      className="bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
+      className="bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
@@ -150,7 +162,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
       {/* Horizontal Showcase Carousel */}
       <div
         ref={railRef}
-        onScroll={syncScrollBounds}
+        onScroll={scheduleSyncBounds}
         className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 md:gap-7 md:px-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >

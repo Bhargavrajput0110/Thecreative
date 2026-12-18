@@ -47,7 +47,7 @@ function MinimalClientLogo({
       type="button"
       onClick={onSelect}
       data-cursor="OPEN"
-      className="group flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-5 py-3 transition-all duration-400 hover:border-[var(--border-strong)] sm:h-[116px] sm:px-6 sm:py-3.5"
+      className="group flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-5 py-3 transition-colors duration-300 hover:border-[var(--border-strong)] sm:h-[116px] sm:px-6 sm:py-3.5"
     >
       {showPng ? (
         <img
@@ -55,7 +55,7 @@ function MinimalClientLogo({
           alt={client.name}
           onError={() => setErr(true)}
           style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
-          className="h-full w-full object-contain transition-transform duration-400 group-hover:scale-[1.04]"
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center leading-none">
@@ -124,7 +124,7 @@ export function ServicesDeck({
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.65, delay: idx * 0.08, ease: EASE }}
                     onMouseEnter={() => setPreviewIdx(idx)}
-                    className={`group relative overflow-hidden rounded-2xl border transition-all duration-400 ${
+                    className={`group relative overflow-hidden rounded-2xl border transition-colors duration-300 ${
                       isOpen
                         ? 'border-[var(--border-strong)] bg-[var(--bg-secondary)] shadow-[0_20px_50px_-24px_rgba(0,0,0,0.12)]'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--border-strong)]'
@@ -143,7 +143,7 @@ export function ServicesDeck({
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => {
-                          setOpenIdx(idx);
+                          setOpenIdx(isOpen ? -1 : idx);
                           setPreviewIdx(idx);
                         }}
                         data-cursor="EXPLORE"
@@ -154,7 +154,7 @@ export function ServicesDeck({
                             {service.number}
                           </span>
                           <h3
-                            className={`font-serif text-3xl font-light tracking-[-0.02em] transition-all duration-400 md:text-5xl ${
+                            className={`font-serif text-3xl font-light tracking-[-0.02em] transition-transform duration-300 md:text-5xl ${
                               isOpen
                                 ? 'italic text-[var(--ink-primary)]'
                                 : 'text-[var(--ink-primary)] group-hover:translate-x-1'
@@ -165,7 +165,7 @@ export function ServicesDeck({
                         </div>
 
                         <span
-                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all duration-400 ${
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
                             isOpen
                               ? 'border-[var(--border-strong)] bg-[var(--inv-bg)] text-[var(--inv-ink)]'
                               : 'border-[var(--border-subtle)] text-[var(--ink-primary)] group-hover:border-[var(--border-strong)]'
@@ -206,6 +206,16 @@ export function ServicesDeck({
                                 </span>
                               ))}
                             </div>
+
+                            {/* Compact mobile preview image */}
+                            <div className="mt-5 overflow-hidden rounded-xl border border-[var(--border-subtle)] lg:hidden">
+                              <img
+                                src={SERVICE_VISUALS[idx].src}
+                                alt={`${service.title} — ${SERVICE_VISUALS[idx].clientName}`}
+                                loading="lazy"
+                                className="aspect-[16/10] w-full object-cover object-top"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -215,8 +225,8 @@ export function ServicesDeck({
               })}
             </div>
 
-            {/* RIGHT 5 COLUMNS — Purified Full-Bleed 3D-Tilt Stage (zero cluttered pills) */}
-            <div className="lg:sticky lg:top-28 lg:col-span-5">
+            {/* RIGHT 5 COLUMNS — Purified Full-Bleed 3D-Tilt Stage (desktop sticky) */}
+            <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
               <TiltCard maxTilt={5}>
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#0E0E0E] shadow-[0_24px_65px_-24px_rgba(0,0,0,0.24)]">
                   <AnimatePresence initial={false}>

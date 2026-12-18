@@ -23,8 +23,10 @@ export function CustomCursor() {
   const visibleRef = useRef(false);
   const labelRef = useRef('');
   const pointerRef = useRef(false);
-  const rafPendingRef = useRef(false);
+  const rafIdRef = useRef<number | null>(null);
   const latestEventRef = useRef<MouseEvent | null>(null);
+  const angleRef = useRef(0);
+  const rippleTimersRef = useRef<number[]>([]);
 
   const mouseX = useMotionValue(-120);
   const mouseY = useMotionValue(-120);
@@ -47,7 +49,7 @@ export function CustomCursor() {
     if (!mq.matches) return;
 
     const processTarget = () => {
-      rafPendingRef.current = false;
+      rafIdRef.current = null;
       const e = latestEventRef.current;
       if (!e) return;
 
@@ -83,7 +85,11 @@ export function CustomCursor() {
       }
 
       if (speed > 2.5) {
-        angle.set((Math.atan2(dy, dx) * 180) / Math.PI);
+        const targetAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const curr = angleRef.current;
+        const diff = (((targetAngle - curr + 180) % 360) + 360) % 360 - 180;
+        angleRef.current = curr + diff;
+        angle.set(angleRef.current);
         stretchX.set(1 + speed * 0.012);
         stretchY.set(1 - speed * 0.006);
       }
@@ -95,9 +101,8 @@ export function CustomCursor() {
       }, 80);
 
       latestEventRef.current = e;
-      if (!rafPendingRef.current) {
-        rafPendingRef.current = true;
-        requestAnimationFrame(processTarget);
+      if (rafIdRef.current === null) {
+        rafIdRef.current = requestAnimationFrame(processTarget);
       }
     };
 
@@ -105,9 +110,11 @@ export function CustomCursor() {
       setIsPressed(true);
       const id = ++rippleId.current;
       setRipples((prev) => [...prev.slice(-2), { id, x: e.clientX, y: e.clientY }]);
-      window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
         setRipples((prev) => prev.filter((r) => r.id !== id));
+        rippleTimersRef.current = rippleTimersRef.current.filter((t) => t !== timerId);
       }, 580);
+      rippleTimersRef.current.push(timerId);
     };
 
     const handleUp = () => setIsPressed(false);
@@ -127,6 +134,9 @@ export function CustomCursor() {
       window.removeEventListener('mouseup', handleUp);
       document.removeEventListener('mouseleave', handleLeave);
       if (resetTimer.current) window.clearTimeout(resetTimer.current);
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+      rippleTimersRef.current.forEach((t) => window.clearTimeout(t));
+      rippleTimersRef.current = [];
     };
   }, [angle, mouseX, mouseY, stretchX, stretchY]);
 
@@ -162,7 +172,7 @@ export function CustomCursor() {
           scaleX: smoothSX,
           scaleY: smoothSY,
         }}
-        className="fixed top-0 left-0 h-[34px] w-[34px] will-change-transform mix-blend-difference"
+        className={`fixed top-0 left-0 h-[34px] w-[34px] mix-blend-difference ${hasLabel ? '' : 'will-change-transform'}`}
       >
         <motion.div
           animate={{ scale: lensScale, opacity: hasLabel ? 0 : 1 }}
@@ -184,7 +194,7 @@ export function CustomCursor() {
           scale: hasLabel ? (isPressed ? 0.92 : 1) : 0.8,
         }}
         transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-        className="fixed top-0 left-0 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0E0E0E]/92 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-[0_10px_28px_rgba(0,0,0,0.32)] will-change-transform"
+        className={`fixed top-0 left-0 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0E0E0E]/92 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-[0_10px_28px_rgba(0,0,0,0.32)] ${hasLabel ? 'will-change-transform' : ''}`}
       >
         <span>{label}</span>
         <ArrowUpRight className="h-3 w-3" />
