@@ -43,9 +43,9 @@ export function CinemaReelSpread() {
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const scale = useTransform(scrollYProgress, [0.04, 0.42], [0.84, 1]);
-  const radius = useTransform(scrollYProgress, [0.04, 0.42], [32, 0]);
-  const innerScale = useTransform(scrollYProgress, [0, 1], [1.18, 1]);
+  const scale = useTransform(scrollYProgress, [0.04, 0.42], [0.92, 1]);
+  const radius = useTransform(scrollYProgress, [0.04, 0.42], [24, 16]);
+  const innerScale = useTransform(scrollYProgress, [0, 1], [1.14, 1]);
 
   const active = CHAPTERS[idx];
 
@@ -63,10 +63,10 @@ export function CinemaReelSpread() {
           <span className="italic">desire</span>, footfall and word of mouth.
         </h2>
 
-        {/* Apple-style scroll-expanding cinema viewport */}
+        {/* Scroll-expanding bordered cinema viewport */}
         <motion.div
           style={{ scale, borderRadius: radius }}
-          className="mt-14 aspect-[16/10] w-full origin-center overflow-hidden bg-[#0E0E0E] md:mt-20 md:aspect-[21/9]"
+          className="mt-12 aspect-[16/10] w-full origin-center overflow-hidden border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.22)] md:mt-16 md:aspect-[21/9]"
         >
           <motion.div style={{ scale: innerScale }} className="h-full w-full">
             <AnimatePresence mode="wait">

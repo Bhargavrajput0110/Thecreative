@@ -87,10 +87,10 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
   const headerY = useTransform(scrollYProgress, [0, 0.35], [0, -70]);
 
   // Reel frame expands from centered rounded preview to 100vw x 100svh full screen
-  const reelTop = useTransform(scrollYProgress, [0, 0.6], ['53%', '0%']);
-  const reelWidth = useTransform(scrollYProgress, [0, 0.6], ['78%', '100%']);
-  const reelHeight = useTransform(scrollYProgress, [0, 0.6], ['45%', '100%']);
-  const reelRadius = useTransform(scrollYProgress, [0, 0.6], [26, 0]);
+  const reelTop = useTransform(scrollYProgress, [0, 0.58], ['49%', '0%']);
+  const reelWidth = useTransform(scrollYProgress, [0, 0.58], ['82%', '100%']);
+  const reelHeight = useTransform(scrollYProgress, [0, 0.58], ['48%', '100%']);
+  const reelRadius = useTransform(scrollYProgress, [0, 0.58], [16, 0]);
 
   // Cinematic dark scrim + foreground editorial text revealed IN FRONT of full-screen reel
   const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.62], [0.18, 0.56]);
@@ -116,18 +116,17 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
       {/* STICKY FULL-SCREEN REEL EXPANSION RUNWAY */}
       <div ref={runwayRef} className="relative h-[225vh]">
         <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center overflow-hidden">
-          {/* Initial Centered Editorial Header (ultra-minimal) */}
+          {/* Initial Centered Editorial Header (ultra-minimal, balanced for laptop screens) */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-28 text-center md:pt-32"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center md:pt-28"
           >
             <div className="overflow-hidden">
               <motion.h1
                 initial={{ y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ duration: 1, ease: EASE }}
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="text-[clamp(3.2rem,7.2vw,6.8rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
+                className="font-serif text-[clamp(3rem,6.8vw,6.4rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
               >
                 The Creative
               </motion.h1>
@@ -137,7 +136,7 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
-              className="label mt-3.5 text-[var(--ink-secondary)]"
+              className="label mt-3 text-[var(--ink-secondary)]"
             >
               Digital · Influencer · Event Marketing
             </motion.p>
@@ -146,7 +145,7 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.22, ease: EASE }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3"
+              className="mt-6 flex flex-wrap items-center justify-center gap-3"
             >
               <Magnetic strength={0.14}>
                 <button

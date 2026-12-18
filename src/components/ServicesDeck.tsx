@@ -5,6 +5,7 @@ import { CLIENTS, SERVICES, type ClientWork } from '../data/clients';
 import { isR2Configured, resolveR2Asset } from '../lib/r2';
 import { EASE } from '../lib/motion';
 import { TiltCard } from './TiltCard';
+import { SectionLabel } from './SectionLabel';
 
 interface ServicesDeckProps {
   onOpenContact: () => void;
@@ -88,19 +89,13 @@ export function ServicesDeck({
         className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-6 md:px-14">
+          <SectionLabel index="04" title="Disciplines" aside="Three core pillars" />
+
           {/* Header Row */}
-          <div className="mb-12 flex flex-col justify-between gap-6 border-b border-[var(--border-subtle)] pb-8 md:flex-row md:items-end">
-            <div>
-              <p className="label text-[var(--ink-muted)]">
-                (04)&nbsp;&nbsp;Disciplines
-              </p>
-              <h2
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="mt-3 text-4xl font-light tracking-[-0.02em] text-[var(--ink-primary)] md:text-6xl"
-              >
-                What we <span className="italic">craft.</span>
-              </h2>
-            </div>
+          <div className="mt-10 mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <h2 className="font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em] text-[var(--ink-primary)]">
+              What we <span className="italic">craft.</span>
+            </h2>
 
             <button
               type="button"
@@ -289,15 +284,21 @@ export function ServicesDeck({
         </div>
       </section>
 
-      {/* Single Clean Row of Unique Real Client Logos */}
+      {/* Spread 05 — Single Clean Row of Unique Real Client Logos */}
       <section
         id="clients"
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-16 md:py-24"
+        className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 md:py-28"
       >
         <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-          <p className="label mb-10 text-center text-[var(--ink-muted)]">
-            Trusted by Cafes, Couture &amp; Luxury Ateliers
-          </p>
+          <div className="label mb-10 flex items-center justify-between border-t border-[var(--border-subtle)] pt-5 text-[var(--ink-muted)]">
+            <span>
+              <span className="text-[var(--ink-primary)]">(05)</span>
+              <span className="ml-3">Client Roster</span>
+            </span>
+            <span className="hidden sm:inline">
+              Cafes, Couture, Fragrance &amp; Florals
+            </span>
+          </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {CLIENTS.filter((c) => c.hasRealLogo).map((client) => (
