@@ -141,8 +141,8 @@ export function Hero({
   const headerY = useTransform(scrollYProgress, [0, 0.34], [0, -64]);
 
   // 100% GPU-composited transform expansion (ZERO clip-path / border-radius software rasterization!)
-  const stageScale = useTransform(scrollYProgress, [0, 0.56], [0.86, 1.03]);
-  const stageY = useTransform(scrollYProgress, [0, 0.56], ['46%', '0%']);
+  const stageScale = useTransform(scrollYProgress, [0, 0.56], [0.88, 1.03]);
+  const stageY = useTransform(scrollYProgress, [0, 0.56], ['40%', '0%']);
 
   // Scrim + distinct foreground editorial statement over full-screen reel
   const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.58], [0.18, 0.56]);
@@ -172,14 +172,14 @@ export function Hero({
           {/* Initial Centered Editorial Header */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-16 text-center will-change-transform sm:pt-20 md:pt-24"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center will-change-transform md:pt-28"
           >
             <div className="overflow-hidden">
               <motion.h1
                 initial={{ y: '105%' }}
                 animate={{ y: '0%' }}
                 transition={{ duration: 1, ease: EASE }}
-                className="font-serif text-[clamp(2.8rem,6.4vw,6rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-[var(--ink-primary)]"
+                className="font-serif text-[clamp(2.5rem,6.4vw,6rem)] font-light uppercase leading-[0.92] tracking-[0.04em] text-[var(--ink-primary)]"
               >
                 The Creative
               </motion.h1>
@@ -189,9 +189,12 @@ export function Hero({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
-              className="label mt-3 text-[var(--ink-secondary)]"
+              className="label mt-3 text-[10px] leading-relaxed text-[var(--ink-secondary)] sm:text-[11px]"
             >
-              Vadodara, India · Digital · Influencer · Event Marketing
+              <span>Vadodara, India</span>
+              <span className="hidden sm:inline"> · </span>
+              <br className="sm:hidden" />
+              <span>Digital · Influencer · Event Marketing</span>
             </motion.p>
 
             <motion.div
