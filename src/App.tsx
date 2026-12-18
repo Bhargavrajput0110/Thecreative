@@ -6,6 +6,7 @@ import { VenomTransition } from './components/VenomTransition';
 import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/EditorialMotion';
+import { ScrollCompanion } from './components/ScrollCompanion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutSection } from './components/AboutSection';
@@ -84,6 +85,10 @@ function AppShell() {
       <CustomCursor />
       <ScrollProgressBar />
       <VenomTransition />
+      <ScrollCompanion
+        onOpenContact={() => openContact()}
+        hidden={anyOverlayOpen}
+      />
 
       {!preloaderDone && <Preloader onComplete={() => setPreloaderDone(true)} />}
 
