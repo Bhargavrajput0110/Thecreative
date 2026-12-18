@@ -1,70 +1,146 @@
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { Magnetic } from './Magnetic';
 import { EASE } from '../lib/motion';
 
 interface FooterProps {
-  onOpenContact: () => void;
+  onOpenContact: (note?: string, service?: string) => void;
 }
 
+const DISCIPLINES = [
+  'Digital Marketing',
+  'Influencer Marketing',
+  'Event Marketing',
+];
+
+const SECTORS = [
+  'Cafes & Restrocafes',
+  'Couture & Fashion',
+  'Fragrance Houses',
+  'Luxury Florists',
+];
+
 export function Footer({ onOpenContact }: FooterProps) {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] pt-16 pb-10 text-[var(--ink-primary)] md:pt-24">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] pt-20 pb-10 text-[var(--ink-primary)] md:pt-28">
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-        {/* Oversized Edge-to-Edge Interactive Display Link */}
+        {/* Oversized Full-Width Interactive Display CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.85, ease: EASE }}
-          className="pb-16 md:pb-24"
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.8, ease: EASE }}
+          className="pb-16 md:pb-20"
         >
           <p className="label mb-4 text-[var(--ink-muted)]">
             Have a launch, cafe, collection, or event coming up?
           </p>
-          <Magnetic strength={0.12} className="block">
-            <button
-              type="button"
-              onClick={onOpenContact}
-              data-cursor="SAY HI"
-              className="group flex w-full items-center justify-between border-b border-[var(--border-subtle)] pb-6 text-left transition-colors hover:border-[var(--border-strong)]"
-            >
-              <span className="font-serif text-[clamp(3.2rem,11vw,10.5rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic">
-                Let&apos;s Work
-              </span>
+          <button
+            type="button"
+            onClick={() => onOpenContact()}
+            data-cursor="SAY HI"
+            className="group flex w-full items-center justify-between gap-6 border-b border-[var(--border-subtle)] pb-8 text-left transition-colors duration-300 hover:border-[var(--border-strong)]"
+          >
+            <span className="font-serif text-[clamp(3.2rem,10.5vw,9.8rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic">
+              Let&apos;s Work
+            </span>
+            <Magnetic strength={0.18}>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] transition-all duration-500 group-hover:scale-110 group-hover:bg-[var(--inv-bg)] group-hover:text-[var(--inv-ink)] md:h-24 md:w-24">
                 <ArrowUpRight className="h-7 w-7 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1 md:h-10 md:w-10" />
               </span>
-            </button>
-          </Magnetic>
+            </Magnetic>
+          </button>
         </motion.div>
 
-        {/* Minimal Monograph Bottom Bar */}
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <BrandLogo variant="auto" size="sm" />
-
-          <div className="label flex flex-wrap items-center gap-6 text-[var(--ink-secondary)]">
-            <a href="#about" className="editorial-link text-[var(--ink-primary)]">
-              About
+        {/* Proper Multi-Column Editorial Footer */}
+        <div className="grid gap-12 border-b border-[var(--border-subtle)] pb-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+          {/* Column 1: Brand Identity & CTA */}
+          <div className="lg:col-span-4">
+            <a href="#top" aria-label="Back to top" className="inline-block">
+              <BrandLogo variant="auto" size="sm" />
             </a>
-            <a href="#work" className="editorial-link text-[var(--ink-primary)]">
-              Work
-            </a>
-            <a href="#motion" className="editorial-link text-[var(--ink-primary)]">
-              Motion
-            </a>
-            <a href="#services" className="editorial-link text-[var(--ink-primary)]">
-              Services
-            </a>
-            <a href="#clients" className="editorial-link text-[var(--ink-primary)]">
-              Clients
-            </a>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
+              A creative &amp; marketing house crafting editorial motion,
+              tastemaker campaigns, and unforgettable brand experiences from
+              Vadodara, India.
+            </p>
+            <button
+              type="button"
+              onClick={() => onOpenContact()}
+              data-cursor="INQUIRE"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--inv-bg)] px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-transform duration-300 hover:scale-[1.02]"
+            >
+              <span>Start a Project</span>
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
           </div>
 
-          <p className="label text-[var(--ink-muted)]">
-            © {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE · Vadodara, India
-          </p>
+          {/* Column 2: Disciplines */}
+          <div className="lg:col-span-3">
+            <p className="label text-[var(--ink-muted)]">Disciplines</p>
+            <ul className="mt-4 space-y-3">
+              {DISCIPLINES.map((service) => (
+                <li key={service}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenContact(
+                        `Interested in ${service} for our brand.`,
+                        service
+                      )
+                    }
+                    className="editorial-link text-sm text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
+                  >
+                    {service}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Sectors */}
+          <div className="lg:col-span-2">
+            <p className="label text-[var(--ink-muted)]">Sectors</p>
+            <ul className="mt-4 space-y-3 text-sm text-[var(--ink-secondary)]">
+              {SECTORS.map((sector) => (
+                <li key={sector}>{sector}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4: Studio Location & Back to Top */}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-3 lg:items-end lg:text-right">
+            <div>
+              <p className="label text-[var(--ink-muted)]">Studio</p>
+              <p className="mt-4 text-sm font-medium text-[var(--ink-primary)]">
+                Vadodara, Gujarat, India
+              </p>
+              <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+                Mon – Sat · By Appointment
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Scroll back to top"
+              className="group inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)]"
+            >
+              <span>Back to Top</span>
+              <ArrowUp className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Bottom Copyright Bar (No repeated navbar strip) */}
+        <div className="label flex flex-col items-start justify-between gap-3 pt-7 text-[var(--ink-muted)] sm:flex-row sm:items-center">
+          <span>© {new Date().getFullYear()} THE CREATIVE SOCIAL HOUSE</span>
+          <span>Vadodara, India</span>
         </div>
       </div>
     </footer>

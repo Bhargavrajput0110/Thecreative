@@ -9,7 +9,7 @@
   --bg-elevated: #eae7e0;
   --ink-primary: #0e0e0e;
   --ink-secondary: #52504c;
-  --ink-muted: #86837c;
+  --ink-muted: #66635c;
   --border-subtle: rgba(14, 14, 14, 0.1);
   --border-strong: rgba(14, 14, 14, 0.28);
   --inv-bg: #0e0e0e;
@@ -22,7 +22,7 @@
   --bg-elevated: #1a1a19;
   --ink-primary: #f5f4f0;
   --ink-secondary: #a3a098;
-  --ink-muted: #706d67;
+  --ink-muted: #908c84;
   --border-subtle: rgba(245, 244, 240, 0.11);
   --border-strong: rgba(245, 244, 240, 0.28);
   --inv-bg: #f5f4f0;
@@ -37,12 +37,13 @@
     font-weight: 400;
     font-variant-numeric: lining-nums tabular-nums;
     scroll-behavior: auto;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: var(--bg-primary);
     color: var(--ink-primary);
   }

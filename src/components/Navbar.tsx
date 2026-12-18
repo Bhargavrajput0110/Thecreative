@@ -97,10 +97,10 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
                 type="button"
                 onClick={onOpenContact}
                 data-cursor="TALK"
-                className="group hidden items-center gap-1.5 rounded-full bg-[var(--inv-bg)] px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-transform duration-300 hover:scale-[1.03] sm:inline-flex"
+                className="group hidden h-10 items-center gap-1.5 rounded-full bg-[var(--inv-bg)] px-5 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-transform duration-300 hover:scale-[1.03] sm:inline-flex"
               >
                 <span>Start a Project</span>
-                <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </Magnetic>
 
@@ -110,10 +110,10 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
                 onClick={() => setMenuOpen(true)}
                 aria-label="Open menu"
                 data-cursor="MENU"
-                className="inline-flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full bg-[var(--inv-bg)] transition-transform duration-500 hover:scale-105"
+                className="inline-flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-[var(--border-strong)] bg-transparent transition-all duration-300 hover:scale-105 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)]"
               >
-                <span className="h-px w-4 bg-[var(--inv-ink)]" />
-                <span className="h-px w-4 bg-[var(--inv-ink)]" />
+                <span className="h-px w-4 bg-current" />
+                <span className="h-px w-4 bg-current" />
               </button>
             </Magnetic>
           </div>

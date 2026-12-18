@@ -117,3 +117,4 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
     </section>
   );
 }
+

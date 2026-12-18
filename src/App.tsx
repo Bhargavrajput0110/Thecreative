@@ -108,7 +108,7 @@ function AppShell() {
         />
       </main>
 
-      <Footer onOpenContact={() => openContact()} />
+      <Footer onOpenContact={(note, service) => openContact(note, service)} />
 
       <ClientCaseModal
         client={activeClient}

@@ -59,10 +59,10 @@ function MinimalClientLogo({
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center leading-none">
-          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[var(--ink-primary)] opacity-85 transition-all duration-400 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
+          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[#0E0E0E] opacity-85 transition-all duration-300 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
             {client.name}
           </span>
-          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--ink-muted)]">
+          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#66635C]">
             {client.logoSubtitle}
           </span>
         </div>
