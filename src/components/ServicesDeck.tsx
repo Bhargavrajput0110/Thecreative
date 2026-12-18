@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Plus, Minus } from 'lucide-react';
-import { CLIENTS, SERVICES, type ClientWork } from '../data/clients';
-import { isR2Configured, resolveR2Asset } from '../lib/r2';
+import { SERVICES } from '../data/clients';
+import { resolveR2Asset } from '../lib/r2';
 import { EASE } from '../lib/motion';
 import { TiltCard } from './TiltCard';
 import { SectionLabel } from './SectionLabel';
 
 interface ServicesDeckProps {
   onOpenContact: (note?: string, service?: string) => void;
-  onSelectClient: (client: ClientWork) => void;
 }
 
 const SERVICE_VISUALS = [
@@ -30,56 +29,12 @@ const SERVICE_VISUALS = [
   },
 ];
 
-function MinimalClientLogo({
-  client,
-  onSelect,
-}: {
-  client: ClientWork;
-  onSelect: () => void;
-}) {
-  const [err, setErr] = useState(false);
-  const src = resolveR2Asset(client.logoR2Key);
-  const showPng = isR2Configured && Boolean(src) && !err;
-  const scale = client.logoScale ?? 1;
-
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      data-cursor="OPEN"
-      className="group flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-5 py-3 transition-colors duration-300 hover:border-[var(--border-strong)] sm:h-[116px] sm:px-6 sm:py-3.5"
-    >
-      {showPng ? (
-        <img
-          src={src}
-          alt={client.name}
-          onError={() => setErr(true)}
-          style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
-          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-        />
-      ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center leading-none">
-          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[#0E0E0E] opacity-85 transition-all duration-300 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
-            {client.name}
-          </span>
-          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#66635C]">
-            {client.logoSubtitle}
-          </span>
-        </div>
-      )}
-    </button>
-  );
-}
-
 /**
- * Spread 04 — Clean Bordered Interactive Disciplines Deck + Spread 05 Client Roster.
+ * Spread 04 — Clean Bordered Interactive Disciplines Deck.
  * Uses CSS Grid `grid-rows-[0fr/1fr]` for zero per-frame JS scrollHeight reflows,
  * and a purified full-bleed 3D-tilt stage card on the right.
  */
-export function ServicesDeck({
-  onOpenContact,
-  onSelectClient,
-}: ServicesDeckProps) {
+export function ServicesDeck({ onOpenContact }: ServicesDeckProps) {
   const [openIdx, setOpenIdx] = useState<number>(0);
   const [previewIdx, setPreviewIdx] = useState<number>(0);
 
@@ -87,13 +42,12 @@ export function ServicesDeck({
   const stageVisual = SERVICE_VISUALS[previewIdx];
 
   return (
-    <>
-      <section
-        id="services"
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
-      >
-        <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-          <SectionLabel index="05" title="Disciplines" aside="Three core pillars" />
+    <section
+      id="services"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
+    >
+      <div className="mx-auto max-w-[1440px] px-6 md:px-14">
+        <SectionLabel index="04" title="Disciplines" aside="Three core pillars" />
 
           <div className="mt-10 mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <h2 className="font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em] text-[var(--ink-primary)]">
@@ -273,30 +227,5 @@ export function ServicesDeck({
           </div>
         </div>
       </section>
-
-      {/* Spread 05 — Single Clean Row of Unique Real Client Logos */}
-      <section
-        id="clients"
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 md:py-28"
-      >
-        <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-          <SectionLabel
-            index="06"
-            title="Client Roster"
-            aside="Cafes, Couture, Fragrance & Florals"
-          />
-
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {CLIENTS.filter((c) => c.hasRealLogo).map((client) => (
-              <MinimalClientLogo
-                key={client.slug}
-                client={client}
-                onSelect={() => onSelectClient(client)}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
   );
 }

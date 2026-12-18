@@ -12,11 +12,10 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about', count: '01' },
   { label: 'Work', href: '#work', count: '05' },
   { label: 'Motion', href: '#motion', count: '03' },
   { label: 'Services', href: '#services', count: '03' },
-  { label: 'Clients', href: '#clients', count: '06' },
+  { label: 'About', href: '#about', count: '01' },
 ];
 
 export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {

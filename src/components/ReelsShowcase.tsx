@@ -212,7 +212,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
-          index="04"
+          index="03"
           title="Motion"
           aside={`${String(videoClients.length).padStart(2, '0')} Motion Films`}
         />

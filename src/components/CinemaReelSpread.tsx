@@ -54,7 +54,7 @@ export function CinemaReelSpread() {
       className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-        <SectionLabel index="02" title="Practice" aside="Three worlds, one house" />
+        <SectionLabel index="01" title="Practice" aside="Three worlds, one house" />
 
         <h2 className="mt-10 max-w-4xl font-serif text-[clamp(2.2rem,4.6vw,4.4rem)] font-light leading-[1.02] tracking-[-0.02em]">
           We don&apos;t just post content — we choreograph{' '}

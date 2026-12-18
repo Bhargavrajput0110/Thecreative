@@ -22,10 +22,10 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="border-b border-[var(--border-subtle)] bg-[var(--bg-primary)] py-20 text-[var(--ink-primary)] md:py-28"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-20 text-[var(--ink-primary)] md:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
-        <SectionLabel index="01" title="About" aside="Vadodara, India" />
+        <SectionLabel index="05" title="About" aside="Vadodara, India" />
 
         <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
           {/* Left 7 Columns — Editorial Story & CTA */}

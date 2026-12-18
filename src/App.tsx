@@ -98,14 +98,13 @@ function AppShell() {
           onSelectClient={(client) => setActiveClient(client)}
           onModalStateChange={setHeroReelOpen}
         />
-        <AboutSection onOpenContact={() => openContact()} />
         <CinemaReelSpread />
         <PortfolioSection onSelectClient={(client) => setActiveClient(client)} />
         <ReelsShowcase onSelectClient={(client) => setActiveClient(client)} />
         <ServicesDeck
           onOpenContact={(note, service) => openContact(note, service)}
-          onSelectClient={(client) => setActiveClient(client)}
         />
+        <AboutSection onOpenContact={() => openContact()} />
       </main>
 
       <Footer onOpenContact={(note, service) => openContact(note, service)} />

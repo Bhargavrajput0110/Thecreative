@@ -6,7 +6,7 @@ import {
   type ClientCategory,
   type ClientWork,
 } from '../data/clients';
-import { resolveR2Asset } from '../lib/r2';
+import { isR2Configured, resolveR2Asset } from '../lib/r2';
 import { EASE } from '../lib/motion';
 import { SectionLabel } from './SectionLabel';
 
@@ -34,9 +34,50 @@ function CardImage({ client }: { client: ClientWork }) {
   );
 }
 
+function ClientLogoTile({
+  client,
+  onSelect,
+}: {
+  client: ClientWork;
+  onSelect: () => void;
+}) {
+  const [err, setErr] = useState(false);
+  const src = resolveR2Asset(client.logoR2Key);
+  const showPng = isR2Configured && Boolean(src) && !err;
+  const scale = client.logoScale ?? 1;
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      data-cursor="OPEN"
+      className="group flex h-[104px] w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-5 py-3 transition-colors duration-300 hover:border-[var(--border-strong)] sm:h-[116px] sm:px-6 sm:py-3.5"
+    >
+      {showPng ? (
+        <img
+          src={src}
+          alt={client.name}
+          onError={() => setErr(true)}
+          style={scale !== 1 ? { transform: `scale(${scale})` } : undefined}
+          className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div className="flex h-full w-full flex-col items-center justify-center leading-none">
+          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[#0E0E0E] opacity-85 transition-all duration-300 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
+            {client.name}
+          </span>
+          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#66635C]">
+            {client.logoSubtitle}
+          </span>
+        </div>
+      )}
+    </button>
+  );
+}
+
 /**
- * Spread 02 — Unified Editorial Work Showcase Carousel.
- * Clean single scrim, boundary-aware Prev/Next buttons, zero FLIP/snap-x conflicts.
+ * Spread 02 — Unified Work & Clients Showcase.
+ * Clean single scrim, boundary-aware Prev/Next buttons, plus merged Client Roster below.
  */
 export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<'All' | ClientCategory>('All');
@@ -91,8 +132,8 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel
-          index="03"
-          title="Selected Work"
+          index="02"
+          title="Work & Clients"
           aside={`${String(realWorkClients.length).padStart(2, '0')} Featured Campaigns`}
         />
 
@@ -211,6 +252,30 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
             </button>
           </motion.article>
         ))}
+      </div>
+      {/* Merged Client Roster */}
+      <div
+        id="clients"
+        className="mx-auto mt-16 max-w-[1440px] px-6 md:mt-20 md:px-14"
+      >
+        <div className="border-t border-[var(--border-subtle)] pt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <p className="label text-[var(--ink-muted)]">Client Roster</p>
+            <p className="label text-[var(--ink-muted)]">
+              Cafes, Couture, Fragrance &amp; Florals
+            </p>
+          </div>
+
+          <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {CLIENTS.filter((c) => c.hasRealLogo).map((client) => (
+              <ClientLogoTile
+                key={client.slug}
+                client={client}
+                onSelect={() => onSelectClient(client)}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
