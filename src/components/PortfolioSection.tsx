@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import {
   CLIENTS,
@@ -36,10 +36,12 @@ function CardImage({ client }: { client: ClientWork }) {
 
 /**
  * Spread 02 — Unified Editorial Work Showcase Carousel.
- * Clean single scrim, keyboard-accessible cards, mobile & desktop controls.
+ * Clean single scrim, boundary-aware Prev/Next buttons, zero FLIP/snap-x conflicts.
  */
 export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<'All' | ClientCategory>('All');
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
   const railRef = useRef<HTMLDivElement>(null);
 
   const realWorkClients = CLIENTS.filter((c) => c.hasRealMedia);
@@ -52,6 +54,19 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
     activeCategory === 'All'
       ? realWorkClients
       : realWorkClients.filter((c) => c.category === activeCategory);
+
+  const syncScrollBounds = useCallback(() => {
+    const el = railRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 4);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    syncScrollBounds();
+    window.addEventListener('resize', syncScrollBounds);
+    return () => window.removeEventListener('resize', syncScrollBounds);
+  }, [filtered.length, syncScrollBounds]);
 
   const scrollRail = (dir: -1 | 1) => {
     railRef.current?.scrollBy({ left: dir * 390, behavior: 'smooth' });
@@ -82,7 +97,11 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setActiveCategory(cat)}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      if (railRef.current) railRef.current.scrollLeft = 0;
+                    }}
                     className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                       active
                         ? 'text-[var(--inv-ink)]'
@@ -105,21 +124,24 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
             </div>
 
             <div className="flex gap-2">
-              {[-1, 1].map((dir) => (
-                <button
-                  key={dir}
-                  type="button"
-                  onClick={() => scrollRail(dir as -1 | 1)}
-                  aria-label={dir < 0 ? 'Scroll left' : 'Scroll right'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--ink-primary)] transition-colors duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)]"
-                >
-                  {dir < 0 ? (
-                    <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-                  ) : (
-                    <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                  )}
-                </button>
-              ))}
+              <button
+                type="button"
+                disabled={!canPrev}
+                onClick={() => scrollRail(-1)}
+                aria-label="Scroll left"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--ink-primary)] transition-all duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--ink-primary)]"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                disabled={!canNext}
+                onClick={() => scrollRail(1)}
+                aria-label="Scroll right"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--ink-primary)] transition-all duration-300 hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[var(--ink-primary)]"
+              >
+                <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+              </button>
             </div>
           </div>
         </div>
@@ -128,62 +150,55 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
       {/* Horizontal Showcase Carousel */}
       <div
         ref={railRef}
+        onScroll={syncScrollBounds}
         className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-6 pb-4 md:gap-7 md:px-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] [&::-webkit-scrollbar]:hidden"
         style={{ scrollbarWidth: 'none' }}
       >
-        <AnimatePresence mode="popLayout">
-          {filtered.map((client, idx) => (
-            <motion.article
-              key={client.slug}
-              layout
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, delay: idx * 0.05, ease: EASE }}
-              whileHover={{ y: -6 }}
-              className="group relative h-[460px] w-[305px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] sm:w-[345px] md:h-[510px] md:w-[375px]"
+        {filtered.map((client, idx) => (
+          <motion.article
+            key={`${activeCategory}-${client.slug}`}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: idx * 0.05, ease: EASE }}
+            className="group relative h-[460px] w-[305px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] transition-transform duration-500 hover:-translate-y-1.5 sm:w-[345px] md:h-[510px] md:w-[375px]"
+          >
+            <button
+              type="button"
+              onClick={() => onSelectClient(client)}
+              data-cursor="VIEW"
+              aria-label={`Open ${client.name} case study`}
+              className="relative block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <button
-                type="button"
-                onClick={() => onSelectClient(client)}
-                data-cursor="VIEW"
-                aria-label={`Open ${client.name} case study`}
-                className="relative block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <CardImage client={client} />
+              <CardImage client={client} />
 
-                {/* Single calibrated edge scrim for natural photography contrast */}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75" />
 
-                {/* Top-left Card Headline */}
-                <div className="absolute top-6 right-6 left-6">
-                  <p className="label text-white/75">{client.category}</p>
-                  <h3 className="mt-1.5 font-serif text-3xl font-light tracking-[-0.01em] md:text-[34px]">
-                    {client.name}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80">
-                    {client.headline}
-                  </p>
-                </div>
+              <div className="absolute top-6 right-6 left-6">
+                <p className="label text-white/75">{client.category}</p>
+                <h3 className="mt-1.5 font-serif text-3xl font-light tracking-[-0.01em] md:text-[34px]">
+                  {client.name}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80">
+                  {client.headline}
+                </p>
+              </div>
 
-                {/* Bottom Services Tag + Inspect '+' Button */}
-                <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
-                  <p className="text-[11px] font-medium text-white/80">
-                    {client.services.join(' · ')}
-                  </p>
+              <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
+                <p className="text-[11px] font-medium text-white/80">
+                  {client.services.join(' · ')}
+                </p>
 
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 text-[#0E0E0E] backdrop-blur-md transition-transform duration-300 group-hover:rotate-90 group-hover:scale-110"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2} />
-                  </span>
-                </div>
-              </button>
-            </motion.article>
-          ))}
-        </AnimatePresence>
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0E0E0E] transition-transform duration-300 group-hover:rotate-90 group-hover:scale-110"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={2} />
+                </span>
+              </div>
+            </button>
+          </motion.article>
+        ))}
       </div>
     </section>
   );

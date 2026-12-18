@@ -52,11 +52,7 @@ function SlideViewer({ asset }: { asset: MediaAsset }) {
           </div>
           <p className="font-serif text-2xl md:text-3xl">{asset.caption}</p>
           <p className="mt-2 max-w-sm text-xs text-white/75">
-            Upload to Cloudflare R2 at{' '}
-            <code className="rounded bg-white/15 px-1.5 py-0.5 text-white">
-              r2-assets/{asset.r2Key}
-            </code>{' '}
-            to stream this vertical reel live.
+            Preview reel available in our private agency deck — request access below.
           </p>
         </div>
       </div>
@@ -73,7 +69,7 @@ function SlideViewer({ asset }: { asset: MediaAsset }) {
       onError={() => {
         if (!failed) setFailed(true);
       }}
-      className="h-full w-full object-cover"
+      className="h-full w-full bg-[#0A0A0A] object-contain"
     />
   );
 }

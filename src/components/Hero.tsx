@@ -4,6 +4,7 @@ import {
   AnimatePresence,
   useInView,
   useMotionTemplate,
+  useMotionValueEvent,
   useScroll,
   useTransform,
 } from 'framer-motion';
@@ -49,9 +50,11 @@ const DISCIPLINES = [
 function MarqueeClientLogo({
   client,
   onSelect,
+  decorative = false,
 }: {
   client: ClientWork;
   onSelect: () => void;
+  decorative?: boolean;
 }) {
   const [logoErr, setLogoErr] = useState(false);
   const logoSrc = resolveR2Asset(client.logoR2Key);
@@ -63,6 +66,8 @@ function MarqueeClientLogo({
     <button
       type="button"
       onClick={onSelect}
+      tabIndex={decorative ? -1 : 0}
+      aria-hidden={decorative ? true : undefined}
       data-cursor="VIEW"
       className="group mx-2.5 flex h-[74px] w-[172px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-4 py-2.5 transition-all duration-300 hover:border-[var(--border-strong)] hover:shadow-sm"
     >
@@ -84,6 +89,7 @@ export function Hero({
 }: HeroProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [reelOpen, setReelOpen] = useState(false);
+  const [overlayInteractive, setOverlayInteractive] = useState(false);
   const [inlineVideoErr, setInlineVideoErr] = useState(false);
   const [modalVideoErr, setModalVideoErr] = useState(false);
 
@@ -118,21 +124,28 @@ export function Hero({
     offset: ['start start', 'end end'],
   });
 
+  // Gate overlay CTA interactivity so it is never an invisible tab/click trap at scroll top
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const next = latest > 0.34;
+    setOverlayInteractive((prev) => (prev === next ? prev : next));
+  });
+
   // Top hero header glides gently up & fades cleanly (overlaps smoothly with overlay text)
   const headerOpacity = useTransform(scrollYProgress, [0, 0.34], [1, 0]);
   const headerY = useTransform(scrollYProgress, [0, 0.34], [0, -64]);
 
   // 100% GPU-composited clip-path expansion (ZERO layout thrashing!)
-  const clipTop = useTransform(scrollYProgress, [0, 0.56], [47, 0]);
+  const clipTop = useTransform(scrollYProgress, [0, 0.56], [51, 0]);
   const clipSide = useTransform(scrollYProgress, [0, 0.56], [8, 0]);
   const clipBottom = useTransform(scrollYProgress, [0, 0.56], [3, 0]);
   const clipRadius = useTransform(scrollYProgress, [0, 0.56], [18, 0]);
   const reelClipPath = useMotionTemplate`inset(${clipTop}% ${clipSide}% ${clipBottom}% ${clipSide}% round ${clipRadius}px)`;
 
-  // Scrim + distinct foreground editorial statement over full-screen reel (no dead zone)
+  // Scrim + distinct foreground editorial statement over full-screen reel
   const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.58], [0.18, 0.56]);
   const overlayTextOpacity = useTransform(scrollYProgress, [0.28, 0.62], [0, 1]);
   const overlayTextY = useTransform(scrollYProgress, [0.28, 0.62], [36, 0]);
+  const barOpacity = useTransform(scrollYProgress, [0.12, 0.42], [0, 1]);
 
   const active = DISCIPLINES[activeIdx];
   const featured = CLIENTS[active.featuredIdx];
@@ -156,7 +169,7 @@ export function Hero({
           {/* Initial Centered Editorial Header */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center will-change-transform md:pt-28"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-20 text-center will-change-transform md:pt-24"
           >
             <div className="overflow-hidden">
               <motion.h1
@@ -254,9 +267,14 @@ export function Hero({
               <p className="label mt-4 text-white/80">
                 The Creative Social House
               </p>
-              <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
+              <div
+                className={`mt-7 flex flex-wrap items-center justify-center gap-3 ${
+                  overlayInteractive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
                 <button
                   type="button"
+                  tabIndex={overlayInteractive ? 0 : -1}
                   onClick={onOpenContact}
                   className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#0E0E0E] transition-transform hover:scale-[1.03]"
                 >
@@ -266,8 +284,11 @@ export function Hero({
               </div>
             </motion.div>
 
-            {/* Bottom Frosted-Glass Discipline & Client Bar Inside Reel */}
-            <div className="absolute inset-x-4 bottom-4 z-20 mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/50 px-4 py-2.5 text-white backdrop-blur-md md:inset-x-8 md:bottom-6 md:px-6">
+            {/* Bottom Solid Translucent Discipline Bar (no per-frame video backdrop-blur!) */}
+            <motion.div
+              style={{ opacity: barOpacity }}
+              className="absolute inset-x-4 bottom-4 z-20 mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/78 px-4 py-2.5 text-white md:inset-x-8 md:bottom-6 md:px-6"
+            >
               <div className="flex flex-wrap items-center gap-1.5">
                 {DISCIPLINES.map((d, idx) => {
                   const selected = idx === activeIdx;
@@ -305,23 +326,33 @@ export function Hero({
                   <Play className="ml-0.5 h-3.5 w-3.5 fill-black" />
                 </button>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>
 
-      {/* Uniform Real Client Logos Marquee (exact 2-copy loop for seamless -50% wrap) */}
-      <div className="overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-primary)] py-6">
-        <div className="animate-marquee items-center">
-          {[...realLogoClients, ...realLogoClients].map((client, idx) => (
-            <MarqueeClientLogo
-              key={`${client.slug}-${idx}`}
-              client={client}
-              onSelect={() => onSelectClient(client)}
-            />
-          ))}
+      {/* Uniform Real Client Logos Marquee (guarded + duplicate half aria-hidden) */}
+      {isR2Configured && realLogoClients.length > 0 && (
+        <div className="overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-primary)] py-6">
+          <div className="animate-marquee items-center">
+            {realLogoClients.map((client) => (
+              <MarqueeClientLogo
+                key={`a-${client.slug}`}
+                client={client}
+                onSelect={() => onSelectClient(client)}
+              />
+            ))}
+            {realLogoClients.map((client) => (
+              <MarqueeClientLogo
+                key={`b-${client.slug}`}
+                client={client}
+                decorative
+                onSelect={() => onSelectClient(client)}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Full-Screen Showreel Modal (with Sound + Escape support) */}
       <AnimatePresence>

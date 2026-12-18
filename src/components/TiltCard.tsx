@@ -1,11 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 
 interface TiltCardProps {
   children: ReactNode;
@@ -15,8 +9,8 @@ interface TiltCardProps {
 
 /**
  * 60fps 3D perspective tilt wrapper.
- * Caches bounding rect on pointer enter to avoid layout reads during mousemove,
- * and drives glare reactively with useMotionTemplate.
+ * Caches bounding rect on pointer enter and moves a fixed specular glare
+ * purely via GPU transform (zero per-frame radial-gradient repaints).
  */
 export function TiltCard({
   children,
@@ -34,9 +28,8 @@ export function TiltCard({
 
   const rotateX = useTransform(smoothY, [0, 1], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothX, [0, 1], [-maxTilt, maxTilt]);
-  const glareX = useTransform(smoothX, [0, 1], [0, 100]);
-  const glareY = useTransform(smoothY, [0, 1], [0, 100]);
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.14), transparent 58%)`;
+  const glareTranslateX = useTransform(smoothX, [0, 1], ['-35%', '35%']);
+  const glareTranslateY = useTransform(smoothY, [0, 1], ['-35%', '35%']);
 
   const handleEnter = () => {
     if (ref.current) {
@@ -58,7 +51,7 @@ export function TiltCard({
   };
 
   return (
-    <div style={{ perspective: 1000 }} className={className}>
+    <div style={{ perspective: 1000 }} className={`group ${className}`}>
       <motion.div
         ref={ref}
         onMouseEnter={handleEnter}
@@ -72,11 +65,20 @@ export function TiltCard({
         className="relative h-full w-full will-change-transform"
       >
         {children}
-        <motion.div
+        <div
           aria-hidden="true"
-          style={{ background: glareBg }}
-          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        >
+          <motion.div
+            style={{
+              x: glareTranslateX,
+              y: glareTranslateY,
+              background:
+                'radial-gradient(circle, rgba(255,255,255,0.16) 0%, transparent 62%)',
+            }}
+            className="h-full w-full scale-150 will-change-transform"
+          />
+        </div>
       </motion.div>
     </div>
   );

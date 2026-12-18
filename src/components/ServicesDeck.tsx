@@ -59,10 +59,10 @@ function MinimalClientLogo({
         />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center leading-none">
-          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[#0E0E0E] opacity-85 transition-all duration-400 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
+          <span className="font-serif text-[26px] font-normal leading-[0.95] tracking-tight text-[var(--ink-primary)] opacity-85 transition-all duration-400 group-hover:italic group-hover:opacity-100 sm:text-[30px]">
             {client.name}
           </span>
-          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#737373]">
+          <span className="mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[var(--ink-muted)]">
             {client.logoSubtitle}
           </span>
         </div>
@@ -73,8 +73,8 @@ function MinimalClientLogo({
 
 /**
  * Spread 04 — Clean Bordered Interactive Disciplines Deck + Spread 05 Client Roster.
- * Accordion expands strictly on click (zero hover layout reflow mid-scroll);
- * hovering a card smoothly previews its visual on the right-hand stage.
+ * Uses CSS Grid `grid-rows-[0fr/1fr]` for zero per-frame JS scrollHeight reflows,
+ * and a purified full-bleed 3D-tilt stage card on the right.
  */
 export function ServicesDeck({
   onOpenContact,
@@ -112,7 +112,7 @@ export function ServicesDeck({
           </div>
 
           <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* LEFT 7 COLUMNS — Semantic Bordered Accordion Cards */}
+            {/* LEFT 7 COLUMNS — CSS Grid Smooth Accordion Cards */}
             <div className="space-y-4 lg:col-span-7">
               {SERVICES.map((service, idx) => {
                 const isOpen = openIdx === idx;
@@ -134,7 +134,7 @@ export function ServicesDeck({
                       aria-hidden="true"
                       initial={false}
                       animate={{ scaleY: isOpen ? 1 : 0 }}
-                      transition={{ duration: 0.45, ease: EASE }}
+                      transition={{ duration: 0.4, ease: EASE }}
                       className="absolute top-0 bottom-0 left-0 w-[3px] origin-top bg-[var(--ink-primary)]"
                     />
 
@@ -147,7 +147,7 @@ export function ServicesDeck({
                           setPreviewIdx(idx);
                         }}
                         data-cursor="EXPLORE"
-                        className="flex w-full items-center justify-between gap-4 text-left focus:outline-none"
+                        className="flex w-full items-center justify-between gap-4 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-primary)]"
                       >
                         <div className="flex items-baseline gap-4 md:gap-6">
                           <span className="inline-flex h-7 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[11px] font-medium tabular-nums text-[var(--ink-muted)]">
@@ -179,102 +179,83 @@ export function ServicesDeck({
                         </span>
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.42, ease: EASE }}
-                            className="overflow-hidden"
-                          >
-                            <div className="mt-6 border-t border-[var(--border-subtle)] pt-6">
-                              <p className="text-base font-medium leading-snug text-[var(--ink-primary)] md:text-lg">
-                                {service.tagline}
-                              </p>
-                              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                                {service.description}
-                              </p>
+                      {/* Smooth CSS Grid transition (no per-frame scrollHeight thrash) */}
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                          isOpen
+                            ? 'grid-rows-[1fr] opacity-100'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="mt-6 border-t border-[var(--border-subtle)] pt-6">
+                            <p className="text-base font-medium leading-snug text-[var(--ink-primary)] md:text-lg">
+                              {service.tagline}
+                            </p>
+                            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                              {service.description}
+                            </p>
 
-                              <div className="mt-5 flex flex-wrap gap-2">
-                                {service.deliverables.map((item, dIdx) => (
-                                  <motion.span
-                                    key={item}
-                                    initial={{ opacity: 0, y: 6 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{
-                                      duration: 0.3,
-                                      delay: dIdx * 0.04,
-                                      ease: EASE,
-                                    }}
-                                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-1.5 text-[11px] font-medium text-[var(--ink-primary)]"
-                                  >
-                                    {item}
-                                  </motion.span>
-                                ))}
-                              </div>
+                            <div className="mt-5 flex flex-wrap gap-2">
+                              {service.deliverables.map((item) => (
+                                <span
+                                  key={item}
+                                  className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-1.5 text-[11px] font-medium text-[var(--ink-primary)]"
+                                >
+                                  {item}
+                                </span>
+                              ))}
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </motion.div>
                 );
               })}
             </div>
 
-            {/* RIGHT 5 COLUMNS — Sticky Bordered 3D-Tilt Visual Stage */}
+            {/* RIGHT 5 COLUMNS — Purified Full-Bleed 3D-Tilt Stage (zero cluttered pills) */}
             <div className="lg:sticky lg:top-28 lg:col-span-5">
               <TiltCard maxTilt={5}>
-                <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-secondary)] p-3 shadow-[0_24px_65px_-24px_rgba(0,0,0,0.22)]">
-                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#0E0E0E]">
-                    <AnimatePresence initial={false}>
-                      <motion.img
-                        key={stageVisual.src}
-                        src={stageVisual.src}
-                        alt={stageService.title}
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.55, ease: EASE }}
-                        className="absolute inset-0 h-full w-full object-cover object-top"
-                      />
-                    </AnimatePresence>
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[#0E0E0E] shadow-[0_24px_65px_-24px_rgba(0,0,0,0.24)]">
+                  <AnimatePresence initial={false}>
+                    <motion.img
+                      key={stageVisual.src}
+                      src={stageVisual.src}
+                      alt={stageService.title}
+                      initial={{ opacity: 0, scale: 1.05 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.55, ease: EASE }}
+                      className="absolute inset-0 h-full w-full object-cover object-top"
+                    />
+                  </AnimatePresence>
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
-                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.16em] text-white/85">
-                      <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 backdrop-blur-md">
-                        {stageService.number} / 03
-                      </span>
-                      <span className="rounded-full border border-white/25 bg-black/45 px-3 py-1 backdrop-blur-md">
-                        {stageVisual.clientName}
-                      </span>
+                  <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-4 text-white">
+                    <div>
+                      <p className="label text-white/75">
+                        {stageService.number} · {stageVisual.clientName}
+                      </p>
+                      <p className="mt-1.5 font-serif text-2xl font-light leading-snug">
+                        {stageVisual.caption}
+                      </p>
                     </div>
-
-                    <div className="absolute right-5 bottom-5 left-5 flex items-end justify-between gap-4 text-white">
-                      <div>
-                        <p className="text-[11px] uppercase tracking-[0.14em] text-white/70">
-                          {stageService.title}
-                        </p>
-                        <p className="mt-1 text-base font-medium leading-snug">
-                          {stageVisual.caption}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenContact(
-                            `Interested in ${stageService.title} for our brand.`,
-                            stageService.title
-                          )
-                        }
-                        aria-label={`Inquire about ${stageService.title}`}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0E0E0E] transition-transform duration-300 hover:scale-110"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenContact(
+                          `Interested in ${stageService.title} for our brand.`,
+                          stageService.title
+                        )
+                      }
+                      aria-label={`Inquire about ${stageService.title}`}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#0E0E0E] transition-transform duration-300 hover:scale-110"
+                    >
+                      <ArrowUpRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </TiltCard>

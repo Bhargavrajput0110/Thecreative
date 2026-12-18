@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import { cancelFrame, frame } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { VenomTransition } from './components/VenomTransition';
 import { Preloader } from './components/Preloader';
@@ -27,31 +28,35 @@ function AppShell() {
 
   const lenisRef = useRef<Lenis | null>(null);
 
+  // Sync Lenis directly into Framer Motion's frameloop so useScroll() is frame-locked
   useEffect(() => {
     const lenis = new Lenis({
+      autoRaf: false,
       duration: 1.05,
       smoothWheel: true,
       wheelMultiplier: 0.95,
     });
     lenisRef.current = lenis;
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    const update = ({ timestamp }: { timestamp: number }) => {
+      lenis.raf(timestamp);
     };
-    rafId = requestAnimationFrame(raf);
+    frame.update(update, true);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      cancelFrame(update);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
-  // True Lenis + body scroll-lock whenever any modal, drawer, or portal menu is open
+  // True Lenis + body scroll-lock during preloader and whenever any overlay is open
   const anyOverlayOpen =
-    Boolean(activeClient) || contactOpen || navMenuOpen || heroReelOpen;
+    !preloaderDone ||
+    Boolean(activeClient) ||
+    contactOpen ||
+    navMenuOpen ||
+    heroReelOpen;
 
   useEffect(() => {
     const lenis = lenisRef.current;

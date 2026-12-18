@@ -11,10 +11,10 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { label: 'Work', href: '#work', count: '09' },
-  { label: 'Reels', href: '#reels', count: '09' },
+  { label: 'Work', href: '#work', count: '05' },
+  { label: 'Reels', href: '#reels', count: '03' },
   { label: 'Services', href: '#services', count: '03' },
-  { label: 'Clients', href: '#clients', count: '09' },
+  { label: 'Clients', href: '#clients', count: '06' },
 ];
 
 export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
@@ -79,6 +79,7 @@ export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
               type="button"
               onClick={handleToggleMode}
               data-cursor={mode === 'day' ? 'NIGHT' : 'DAY'}
+              aria-label={`Switch to ${mode === 'day' ? 'night' : 'day'} theme (${istTimeLabel})`}
               title="Auto IST: 10 AM – 7 PM Day · 7 PM – 10 AM Night. Click to switch now."
               className="label inline-flex items-center gap-2 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >

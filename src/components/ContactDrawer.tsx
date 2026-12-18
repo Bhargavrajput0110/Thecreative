@@ -83,7 +83,7 @@ export function ContactDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-[98] flex justify-end bg-black/55 backdrop-blur-sm"
-          onClick={handleResetAndClose}
+          onClick={submitted ? handleResetAndClose : onClose}
         >
           <motion.aside
             role="dialog"
@@ -102,7 +102,7 @@ export function ContactDrawer({
                 <BrandLogo variant="auto" size="sm" />
                 <button
                   type="button"
-                  onClick={handleResetAndClose}
+                  onClick={submitted ? handleResetAndClose : onClose}
                   aria-label="Close contact drawer"
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)]"
                 >
@@ -154,6 +154,7 @@ export function ContactDrawer({
                           <button
                             key={opt}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleService(opt)}
                             className={`rounded-full border px-3.5 py-2 text-xs transition-colors ${
                               active
@@ -178,6 +179,7 @@ export function ContactDrawer({
                         <button
                           key={opt}
                           type="button"
+                          aria-pressed={vertical === opt}
                           onClick={() => setVertical(opt)}
                           className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
                             vertical === opt

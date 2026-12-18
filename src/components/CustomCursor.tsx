@@ -9,8 +9,9 @@ interface Ripple {
 }
 
 /**
- * 60fps GPU-only Inverted Difference Lens Cursor + Glass Action Pill + Click Ripple.
- * Zero per-mousemove React re-renders; animates strictly via transform/scale.
+ * 60fps GPU-only Inverted Difference Lens Cursor + Action Pill + Click Ripple.
+ * Keeps both lens & pill mounted (no mount/unmount flicker) and avoids backdrop-blur
+ * on the spring-moving node for locked 60fps.
  */
 export function CustomCursor() {
   const [visible, setVisible] = useState(false);
@@ -35,6 +36,7 @@ export function CustomCursor() {
   const smoothY = useSpring(mouseY, { stiffness: 460, damping: 34, mass: 0.3 });
   const smoothSX = useSpring(stretchX, { stiffness: 300, damping: 24 });
   const smoothSY = useSpring(stretchY, { stiffness: 300, damping: 24 });
+  const smoothAngle = useSpring(angle, { stiffness: 260, damping: 26 });
 
   const lastPos = useRef({ x: 0, y: 0 });
   const rippleId = useRef(0);
@@ -131,17 +133,16 @@ export function CustomCursor() {
   if (!visible) return null;
 
   const hasLabel = Boolean(label);
-  const lensScale = isPressed ? 0.42 : isPointer ? 1 : 0.52;
+  const lensScale = hasLabel ? 0 : isPressed ? 0.42 : isPointer ? 1 : 0.52;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[200] hidden md:block">
-      {/* Click Ripple Rings */}
       <AnimatePresence>
         {ripples.map((r) => (
           <motion.span
             key={r.id}
             initial={{ opacity: 0.5, scale: 0.25 }}
-            animate={{ opacity: 0, scale: 2.5 }}
+            animate={{ opacity: 0, scale: 2.4 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.55, ease: [0.19, 1, 0.22, 1] }}
             style={{ left: r.x - 18, top: r.y - 18 }}
@@ -150,45 +151,44 @@ export function CustomCursor() {
         ))}
       </AnimatePresence>
 
-      {/* Default Mode: Fixed 34px GPU-Scaled Difference Lens */}
-      {!hasLabel ? (
+      {/* Always-mounted GPU-scaled Difference Lens */}
+      <motion.div
+        style={{
+          x: smoothX,
+          y: smoothY,
+          translateX: '-50%',
+          translateY: '-50%',
+          rotate: smoothAngle,
+          scaleX: smoothSX,
+          scaleY: smoothSY,
+        }}
+        className="fixed top-0 left-0 h-[34px] w-[34px] will-change-transform mix-blend-difference"
+      >
         <motion.div
-          style={{
-            x: smoothX,
-            y: smoothY,
-            translateX: '-50%',
-            translateY: '-50%',
-            rotate: angle,
-            scaleX: smoothSX,
-            scaleY: smoothSY,
-          }}
-          className="fixed top-0 left-0 h-[34px] w-[34px] will-change-transform mix-blend-difference"
-        >
-          <motion.div
-            animate={{ scale: lensScale }}
-            transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-            className="h-full w-full rounded-full bg-white"
-          />
-        </motion.div>
-      ) : (
-        /* Action Mode: Compact Frosted Glass Pill */
-        <motion.div
-          style={{
-            x: smoothX,
-            y: smoothY,
-            translateX: '14px',
-            translateY: '14px',
-          }}
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: isPressed ? 0.92 : 1 }}
-          exit={{ opacity: 0, scale: 0.85 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-          className="fixed top-0 left-0 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0E0E0E]/85 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(0,0,0,0.3)] backdrop-blur-md will-change-transform"
-        >
-          <span>{label}</span>
-          <ArrowUpRight className="h-3 w-3" />
-        </motion.div>
-      )}
+          animate={{ scale: lensScale, opacity: hasLabel ? 0 : 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+          className="h-full w-full rounded-full bg-white"
+        />
+      </motion.div>
+
+      {/* Always-mounted Crisp Solid Action Pill (no per-frame backdrop-blur re-sampling) */}
+      <motion.div
+        style={{
+          x: smoothX,
+          y: smoothY,
+          translateX: '14px',
+          translateY: '14px',
+        }}
+        animate={{
+          opacity: hasLabel ? 1 : 0,
+          scale: hasLabel ? (isPressed ? 0.92 : 1) : 0.8,
+        }}
+        transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+        className="fixed top-0 left-0 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0E0E0E]/92 px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-white shadow-[0_10px_28px_rgba(0,0,0,0.32)] will-change-transform"
+      >
+        <span>{label}</span>
+        <ArrowUpRight className="h-3 w-3" />
+      </motion.div>
     </div>
   );
 }
