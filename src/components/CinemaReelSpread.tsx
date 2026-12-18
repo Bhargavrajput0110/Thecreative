@@ -32,8 +32,7 @@ const CHAPTERS = [
 ];
 
 /**
- * Spread 01 — Editorial Practice with Apple iPhone-style scroll-scrubbed
- * expansion (scale + border-radius morph from rounded stage to full-width cinema).
+ * Spread 01 — Editorial Practice with GPU-only scroll scale (zero border-radius paint thrash).
  */
 export function CinemaReelSpread() {
   const ref = useRef<HTMLElement>(null);
@@ -43,9 +42,8 @@ export function CinemaReelSpread() {
     target: ref,
     offset: ['start end', 'end start'],
   });
-  const scale = useTransform(scrollYProgress, [0.04, 0.42], [0.92, 1]);
-  const radius = useTransform(scrollYProgress, [0.04, 0.42], [24, 16]);
-  const innerScale = useTransform(scrollYProgress, [0, 1], [1.14, 1]);
+  const scale = useTransform(scrollYProgress, [0.05, 0.45], [0.94, 1]);
+  const innerScale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
 
   const active = CHAPTERS[idx];
 
@@ -53,7 +51,7 @@ export function CinemaReelSpread() {
     <section
       id="cinema"
       ref={ref}
-      className="bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-36"
+      className="bg-[var(--bg-primary)] py-24 text-[var(--ink-primary)] md:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-14">
         <SectionLabel index="01" title="Practice" aside="Three worlds, one house" />
@@ -63,13 +61,13 @@ export function CinemaReelSpread() {
           <span className="italic">desire</span>, footfall and word of mouth.
         </h2>
 
-        {/* Scroll-expanding bordered cinema viewport */}
+        {/* GPU-only scroll-scaling bordered cinema viewport */}
         <motion.div
-          style={{ scale, borderRadius: radius }}
-          className="mt-12 aspect-[16/10] w-full origin-center overflow-hidden border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.22)] md:mt-16 md:aspect-[21/9]"
+          style={{ scale }}
+          className="mt-12 aspect-[16/10] w-full origin-center overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.22)] will-change-transform md:mt-16 md:aspect-[21/9]"
         >
-          <motion.div style={{ scale: innerScale }} className="h-full w-full">
-            <AnimatePresence mode="wait">
+          <motion.div style={{ scale: innerScale }} className="relative h-full w-full will-change-transform">
+            <AnimatePresence initial={false}>
               <motion.img
                 key={active.id}
                 src={active.image}
@@ -77,8 +75,8 @@ export function CinemaReelSpread() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 1, ease: EASE }}
-                className="media-grade is-active h-full w-full object-cover object-center"
+                transition={{ duration: 0.6, ease: EASE }}
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
             </AnimatePresence>
           </motion.div>
@@ -100,7 +98,7 @@ export function CinemaReelSpread() {
                 <motion.span
                   initial={false}
                   animate={{ scaleX: selected ? 1 : 0 }}
-                  transition={{ duration: 0.8, ease: EASE }}
+                  transition={{ duration: 0.65, ease: EASE }}
                   className="absolute inset-x-0 top-0 h-px origin-left bg-[var(--ink-primary)]"
                 />
                 <div className="label flex justify-between text-[var(--ink-muted)]">
@@ -108,7 +106,7 @@ export function CinemaReelSpread() {
                   <span>{ch.stat}</span>
                 </div>
                 <p
-                  className={`mt-5 font-serif text-[28px] font-light leading-tight transition-colors duration-500 ${
+                  className={`mt-5 font-serif text-[28px] font-light leading-tight transition-colors duration-400 ${
                     selected
                       ? 'text-[var(--ink-primary)]'
                       : 'text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]'
@@ -117,7 +115,7 @@ export function CinemaReelSpread() {
                   {ch.label}
                 </p>
                 <p
-                  className={`mt-3 max-w-xs text-[14px] leading-relaxed transition-opacity duration-500 ${
+                  className={`mt-3 max-w-xs text-[14px] leading-relaxed transition-opacity duration-400 ${
                     selected ? 'opacity-100' : 'opacity-50'
                   } text-[var(--ink-secondary)]`}
                 >

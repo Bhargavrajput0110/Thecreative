@@ -91,22 +91,26 @@ export function ClientCaseModal({
     setLogoFailed(false);
   }, [client?.slug]);
 
+  const slides = client ? [client.cover, ...client.gallery] : [];
+  const activeSlide = slides[slideIndex];
+  const logoSrc = client ? resolveR2Asset(client.logoR2Key) : '';
+
   useEffect(() => {
     if (!client) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') {
+        setSlideIndex((prev) => (prev + 1) % slides.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+      }
     };
     window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
     };
-  }, [client, onClose]);
-
-  const slides = client ? [client.cover, ...client.gallery] : [];
-  const activeSlide = slides[slideIndex];
-  const logoSrc = client ? resolveR2Asset(client.logoR2Key) : '';
+  }, [client, onClose, slides.length]);
 
   return (
     <AnimatePresence>
@@ -119,12 +123,16 @@ export function ClientCaseModal({
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${client.name} case study`}
+            data-lenis-prevent
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="grid max-h-[92vh] w-full max-w-6xl overflow-y-auto border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--ink-primary)] lg:grid-cols-12 lg:overflow-hidden"
+            className="grid max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--ink-primary)] lg:grid-cols-12 lg:overflow-hidden"
           >
             {/* Left Media Slider */}
             <div className="relative flex flex-col bg-[#0A0A0A] lg:col-span-7">

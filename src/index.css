@@ -48,9 +48,10 @@
   }
 }
 
-/* Rich full-color photography with smooth luxury zoom */
+/* Smooth GPU-composited media zoom */
 .media-grade {
   transition: transform 1.1s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
 }
 
 /* Consistent editorial micro-label */
@@ -61,7 +62,7 @@
   text-transform: uppercase;
 }
 
-/* Smooth infinite marquee */
+/* Smooth infinite marquee (exact 2-copy loop) */
 @keyframes marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
@@ -73,7 +74,8 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-left 48s linear infinite;
+  will-change: transform;
+  animation: marquee-left 44s linear infinite;
 }
 .animate-marquee:hover {
   animation-play-state: paused;

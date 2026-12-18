@@ -7,6 +7,7 @@ import { useTheme } from '../context/ThemeContext';
 
 interface NavbarProps {
   onOpenContact: () => void;
+  onMenuStateChange?: (open: boolean) => void;
 }
 
 const NAV_LINKS = [
@@ -16,7 +17,7 @@ const NAV_LINKS = [
   { label: 'Clients', href: '#clients', count: '09' },
 ];
 
-export function Navbar({ onOpenContact }: NavbarProps) {
+export function Navbar({ onOpenContact, onMenuStateChange }: NavbarProps) {
   const { mode, istTimeLabel, triggerThemeChange } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -28,11 +29,14 @@ export function Navbar({ onOpenContact }: NavbarProps) {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
+    onMenuStateChange?.(menuOpen);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
     };
-  }, [menuOpen]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen, onMenuStateChange]);
 
   const handleToggleMode = (e: React.MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -57,7 +61,7 @@ export function Navbar({ onOpenContact }: NavbarProps) {
             <BrandLogo variant="auto" size="sm" />
           </a>
 
-          <nav className="hidden items-center gap-9 lg:flex">
+          <nav className="hidden items-center md:flex md:gap-6 lg:gap-9">
             {NAV_LINKS.map((item) => (
               <Magnetic key={item.label} strength={0.18}>
                 <a
@@ -116,11 +120,15 @@ export function Navbar({ onOpenContact }: NavbarProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site navigation menu"
+            data-lenis-prevent
             initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
             animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
             exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-            className="fixed inset-0 z-[140] flex flex-col justify-between bg-[#080808] px-6 py-6 text-white md:px-12 md:py-8"
+            className="fixed inset-0 z-[140] flex flex-col justify-between overflow-y-auto bg-[#080808] px-6 py-6 text-white md:px-12 md:py-8"
           >
             <div className="flex items-center justify-between">
               <BrandLogo variant="on-dark" size="sm" />

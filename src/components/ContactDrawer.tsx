@@ -6,6 +6,7 @@ import { BrandLogo } from './BrandLogo';
 interface ContactDrawerProps {
   open: boolean;
   initialNote?: string;
+  initialService?: string;
   onClose: () => void;
 }
 
@@ -26,6 +27,7 @@ const VERTICAL_OPTIONS = [
 export function ContactDrawer({
   open,
   initialNote = '',
+  initialService,
   onClose,
 }: ContactDrawerProps) {
   const [selectedServices, setSelectedServices] = useState<string[]>([
@@ -39,10 +41,17 @@ export function ContactDrawer({
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (open && initialNote) {
-      setMessage(initialNote);
+    if (!open) return;
+    setMessage(initialNote);
+    if (initialService && SERVICE_OPTIONS.includes(initialService)) {
+      setSelectedServices([initialService]);
     }
-  }, [open, initialNote]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, initialNote, initialService, onClose]);
 
   const toggleService = (service: string) => {
     setSelectedServices((prev) =>
@@ -77,6 +86,10 @@ export function ContactDrawer({
           onClick={handleResetAndClose}
         >
           <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Start a project brief"
+            data-lenis-prevent
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -99,13 +112,13 @@ export function ContactDrawer({
 
               {submitted ? (
                 <div className="py-16 text-center">
-                  <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#0A0A0A] text-white">
+                  <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--inv-bg)] text-[var(--inv-ink)]">
                     <Check className="h-6 w-6" />
                   </div>
-                  <h3 className="font-serif text-4xl text-[#0A0A0A]">
+                  <h3 className="font-serif text-4xl text-[var(--ink-primary)]">
                     Brief Received.
                   </h3>
-                  <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#525252]">
+                  <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
                     Thank you, {name || 'partner'}. Our creative directors will
                     reach out within 24 hours with a tailored campaign direction
                     for {brand || 'your brand'}.
@@ -113,7 +126,7 @@ export function ContactDrawer({
                   <button
                     type="button"
                     onClick={handleResetAndClose}
-                    className="mt-8 rounded-full bg-[#0A0A0A] px-8 py-3 text-xs font-medium uppercase tracking-[0.2em] text-white"
+                    className="mt-8 rounded-full bg-[var(--inv-bg)] px-8 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[var(--inv-ink)] transition-opacity hover:opacity-85"
                   >
                     Back to Showcase
                   </button>
@@ -241,7 +254,7 @@ export function ContactDrawer({
               )}
             </div>
 
-            <div className="mt-8 border-t border-[#E5E5E5] pt-4 text-[11px] uppercase tracking-[0.2em] text-[#737373]">
+            <div className="mt-8 border-t border-[var(--border-subtle)] pt-4 text-[11px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
               Direct · Digital · Influencer · Event Marketing
             </div>
           </motion.aside>

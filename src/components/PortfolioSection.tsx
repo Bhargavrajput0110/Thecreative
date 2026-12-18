@@ -27,16 +27,16 @@ function CardImage({ client }: { client: ClientWork }) {
       loading="lazy"
       draggable={false}
       onError={() => !errored && setErrored(true)}
-      className={`h-full w-full object-cover ${
+      className={`media-grade h-full w-full object-cover ${
         client.category === 'Fashion' ? 'object-top' : 'object-center'
-      } transition-transform duration-1000 ease-out group-hover:scale-105`}
+      } group-hover:scale-105`}
     />
   );
 }
 
 /**
  * Spread 02 — Unified Editorial Work Showcase Carousel.
- * Only displays categories & clients with real uploaded R2 media (zero empty tabs).
+ * Clean single scrim, keyboard-accessible cards, mobile & desktop controls.
  */
 export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
   const [activeCategory, setActiveCategory] = useState<'All' | ClientCategory>('All');
@@ -54,7 +54,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
       : realWorkClients.filter((c) => c.category === activeCategory);
 
   const scrollRail = (dir: -1 | 1) => {
-    railRef.current?.scrollBy({ left: dir * 400, behavior: 'smooth' });
+    railRef.current?.scrollBy({ left: dir * 390, behavior: 'smooth' });
   };
 
   return (
@@ -74,8 +74,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
             Stories we&apos;ve <span className="italic">shaped.</span>
           </h2>
 
-          {/* Clean Bordered Category Filter + Carousel Controls */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-1">
               {availableCategories.map((cat) => {
                 const active = activeCategory === cat;
@@ -105,7 +104,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
               })}
             </div>
 
-            <div className="hidden gap-2 sm:flex">
+            <div className="flex gap-2">
               {[-1, 1].map((dir) => (
                 <button
                   key={dir}
@@ -143,38 +142,45 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.65, delay: idx * 0.05, ease: EASE }}
               whileHover={{ y: -6 }}
-              onClick={() => onSelectClient(client)}
-              data-cursor="VIEW"
-              className="group relative h-[460px] w-[305px] shrink-0 snap-start cursor-pointer overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] sm:w-[345px] md:h-[510px] md:w-[375px]"
+              className="group relative h-[460px] w-[305px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#0E0E0E] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)] sm:w-[345px] md:h-[510px] md:w-[375px]"
             >
-              <CardImage client={client} />
+              <button
+                type="button"
+                onClick={() => onSelectClient(client)}
+                data-cursor="VIEW"
+                aria-label={`Open ${client.name} case study`}
+                className="relative block h-full w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <CardImage client={client} />
 
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/65 via-black/10 to-black/75" />
+                {/* Single calibrated edge scrim for natural photography contrast */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75" />
 
-              {/* Top-left Card Headline */}
-              <div className="absolute top-6 right-6 left-6">
-                <p className="label text-white/75">{client.category}</p>
-                <h3 className="mt-1.5 font-serif text-3xl font-light tracking-[-0.01em] md:text-[34px]">
-                  {client.name}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80">
-                  {client.headline}
-                </p>
-              </div>
+                {/* Top-left Card Headline */}
+                <div className="absolute top-6 right-6 left-6">
+                  <p className="label text-white/75">{client.category}</p>
+                  <h3 className="mt-1.5 font-serif text-3xl font-light tracking-[-0.01em] md:text-[34px]">
+                    {client.name}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/80">
+                    {client.headline}
+                  </p>
+                </div>
 
-              {/* Bottom Services Tag + Inspect '+' Button */}
-              <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
-                <p className="text-[11px] font-medium text-white/80">
-                  {client.services.join(' · ')}
-                </p>
+                {/* Bottom Services Tag + Inspect '+' Button */}
+                <div className="absolute right-6 bottom-6 left-6 flex items-end justify-between gap-3">
+                  <p className="text-[11px] font-medium text-white/80">
+                    {client.services.join(' · ')}
+                  </p>
 
-                <span
-                  aria-label={`Inspect ${client.name}`}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 text-[#0E0E0E] backdrop-blur-md transition-transform duration-300 group-hover:rotate-90 group-hover:scale-110"
-                >
-                  <Plus className="h-4 w-4" strokeWidth={2} />
-                </span>
-              </div>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/95 text-[#0E0E0E] backdrop-blur-md transition-transform duration-300 group-hover:rotate-90 group-hover:scale-110"
+                  >
+                    <Plus className="h-4 w-4" strokeWidth={2} />
+                  </span>
+                </div>
+              </button>
             </motion.article>
           ))}
         </AnimatePresence>

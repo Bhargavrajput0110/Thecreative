@@ -6,3 +6,4 @@ r2-assets
 .env.*.local
 .git
 *.tsbuildinfo
+

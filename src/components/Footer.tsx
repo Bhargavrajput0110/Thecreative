@@ -30,10 +30,7 @@ export function Footer({ onOpenContact }: FooterProps) {
               data-cursor="SAY HI"
               className="group flex w-full items-center justify-between border-b border-[var(--border-subtle)] pb-6 text-left transition-colors hover:border-[var(--border-strong)]"
             >
-              <span
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="text-[clamp(3.2rem,11vw,10.5rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic"
-              >
+              <span className="font-serif text-[clamp(3.2rem,11vw,10.5rem)] font-light leading-[0.88] tracking-[-0.04em] text-[var(--ink-primary)] transition-all duration-500 group-hover:italic">
                 Let&apos;s Work
               </span>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] transition-all duration-500 group-hover:scale-110 group-hover:bg-[var(--inv-bg)] group-hover:text-[var(--inv-ink)] md:h-24 md:w-24">

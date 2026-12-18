@@ -1,5 +1,12 @@
-import { useRef, useState } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  AnimatePresence,
+  useInView,
+  useMotionTemplate,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
 import { ArrowUpRight, Play, X } from 'lucide-react';
 import { CLIENTS, type ClientWork } from '../data/clients';
 import { isR2Configured, resolveR2Asset, SHOWREEL_R2_KEY } from '../lib/r2';
@@ -9,6 +16,7 @@ import { Magnetic } from './Magnetic';
 interface HeroProps {
   onOpenContact: () => void;
   onSelectClient: (client: ClientWork) => void;
+  onModalStateChange?: (open: boolean) => void;
 }
 
 const DISCIPLINES = [
@@ -56,7 +64,7 @@ function MarqueeClientLogo({
       type="button"
       onClick={onSelect}
       data-cursor="VIEW"
-      className="group mx-2.5 flex h-[76px] w-[176px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2.5 transition-all duration-300 hover:border-[var(--border-strong)] hover:shadow-sm"
+      className="group mx-2.5 flex h-[74px] w-[172px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#FAF9F6] px-4 py-2.5 transition-all duration-300 hover:border-[var(--border-strong)] hover:shadow-sm"
     >
       <img
         src={logoSrc}
@@ -69,33 +77,62 @@ function MarqueeClientLogo({
   );
 }
 
-export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
+export function Hero({
+  onOpenContact,
+  onSelectClient,
+  onModalStateChange,
+}: HeroProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [reelOpen, setReelOpen] = useState(false);
   const [inlineVideoErr, setInlineVideoErr] = useState(false);
   const [modalVideoErr, setModalVideoErr] = useState(false);
 
-  // Sticky 220vh scroll runway so the reel expands smoothly to full screen
   const runwayRef = useRef<HTMLDivElement>(null);
+  const inlineVideoRef = useRef<HTMLVideoElement>(null);
+  const isHeroInView = useInView(runwayRef, { margin: '200px 0px 200px 0px' });
+
+  // Pause hero video automatically when scrolled past or when modal is open
+  useEffect(() => {
+    const vid = inlineVideoRef.current;
+    if (!vid) return;
+    if (isHeroInView && !reelOpen) {
+      vid.play().catch(() => {});
+    } else {
+      vid.pause();
+    }
+  }, [isHeroInView, reelOpen, activeIdx]);
+
+  // Notify App for Lenis scroll-locking + Escape key support for Showreel modal
+  useEffect(() => {
+    onModalStateChange?.(reelOpen);
+    if (!reelOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReelOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [reelOpen, onModalStateChange]);
+
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ['start start', 'end end'],
   });
 
-  // Top hero header glides gently up & fades as the reel takes over the screen
-  const headerOpacity = useTransform(scrollYProgress, [0, 0.35], [1, 0]);
-  const headerY = useTransform(scrollYProgress, [0, 0.35], [0, -70]);
+  // Top hero header glides gently up & fades cleanly (overlaps smoothly with overlay text)
+  const headerOpacity = useTransform(scrollYProgress, [0, 0.34], [1, 0]);
+  const headerY = useTransform(scrollYProgress, [0, 0.34], [0, -64]);
 
-  // Reel frame expands from centered rounded preview to 100vw x 100svh full screen
-  const reelTop = useTransform(scrollYProgress, [0, 0.58], ['49%', '0%']);
-  const reelWidth = useTransform(scrollYProgress, [0, 0.58], ['82%', '100%']);
-  const reelHeight = useTransform(scrollYProgress, [0, 0.58], ['48%', '100%']);
-  const reelRadius = useTransform(scrollYProgress, [0, 0.58], [16, 0]);
+  // 100% GPU-composited clip-path expansion (ZERO layout thrashing!)
+  const clipTop = useTransform(scrollYProgress, [0, 0.56], [47, 0]);
+  const clipSide = useTransform(scrollYProgress, [0, 0.56], [8, 0]);
+  const clipBottom = useTransform(scrollYProgress, [0, 0.56], [3, 0]);
+  const clipRadius = useTransform(scrollYProgress, [0, 0.56], [18, 0]);
+  const reelClipPath = useMotionTemplate`inset(${clipTop}% ${clipSide}% ${clipBottom}% ${clipSide}% round ${clipRadius}px)`;
 
-  // Cinematic dark scrim + foreground editorial text revealed IN FRONT of full-screen reel
-  const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.62], [0.18, 0.56]);
-  const overlayTextOpacity = useTransform(scrollYProgress, [0.42, 0.72], [0, 1]);
-  const overlayTextY = useTransform(scrollYProgress, [0.42, 0.72], [44, 0]);
+  // Scrim + distinct foreground editorial statement over full-screen reel (no dead zone)
+  const scrimOpacity = useTransform(scrollYProgress, [0.15, 0.58], [0.18, 0.56]);
+  const overlayTextOpacity = useTransform(scrollYProgress, [0.28, 0.62], [0, 1]);
+  const overlayTextY = useTransform(scrollYProgress, [0.28, 0.62], [36, 0]);
 
   const active = DISCIPLINES[activeIdx];
   const featured = CLIENTS[active.featuredIdx];
@@ -113,13 +150,13 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
       id="top"
       className="relative bg-[var(--bg-primary)] text-[var(--ink-primary)]"
     >
-      {/* STICKY FULL-SCREEN REEL EXPANSION RUNWAY */}
-      <div ref={runwayRef} className="relative h-[225vh]">
+      {/* STICKY GPU-COMPOSITED FULL-SCREEN REEL EXPANSION RUNWAY */}
+      <div ref={runwayRef} className="relative h-[210vh]">
         <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center overflow-hidden">
-          {/* Initial Centered Editorial Header (ultra-minimal, balanced for laptop screens) */}
+          {/* Initial Centered Editorial Header */}
           <motion.div
             style={{ opacity: headerOpacity, y: headerY }}
-            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center md:pt-28"
+            className="relative z-10 mx-auto flex max-w-[1160px] flex-col items-center px-6 pt-24 text-center will-change-transform md:pt-28"
           >
             <div className="overflow-hidden">
               <motion.h1
@@ -171,18 +208,14 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
             </motion.div>
           </motion.div>
 
-          {/* Expanding Full-Screen Auto-Playing Reel */}
+          {/* Full-Bleed Stage Clipped via GPU clip-path (60fps zero-jank expansion) */}
           <motion.div
-            style={{
-              top: reelTop,
-              width: reelWidth,
-              height: reelHeight,
-              borderRadius: reelRadius,
-            }}
-            className="absolute left-1/2 z-20 -translate-x-1/2 overflow-hidden bg-[#0E0E0E] shadow-[0_28px_80px_-24px_rgba(0,0,0,0.35)]"
+            style={{ clipPath: reelClipPath }}
+            className="absolute inset-0 z-20 overflow-hidden bg-[#0E0E0E] will-change-[clip-path]"
           >
             {isR2Configured && inlineVideoSrc && !inlineVideoErr ? (
               <video
+                ref={inlineVideoRef}
                 key={inlineVideoSrc}
                 src={inlineVideoSrc}
                 poster={resolveR2Asset(featured.cover.r2Key)}
@@ -204,25 +237,22 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
               />
             )}
 
-            {/* Dynamic dark cinema scrim for crisp white foreground text */}
+            {/* Dynamic dark cinema scrim */}
             <motion.div
               style={{ opacity: scrimOpacity }}
               className="pointer-events-none absolute inset-0 bg-black"
             />
 
-            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN REEL (minimal) */}
+            {/* FOREGROUND TEXT IN FRONT OF THE FULL-SCREEN REEL */}
             <motion.div
               style={{ opacity: overlayTextOpacity, y: overlayTextY }}
-              className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center text-white"
+              className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16 text-center text-white will-change-transform"
             >
-              <h2
-                style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
-                className="text-[clamp(3.2rem,7.8vw,7.4rem)] font-light uppercase leading-[0.9] tracking-[0.04em] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]"
-              >
-                The Creative
+              <h2 className="font-serif text-[clamp(3rem,7.4vw,7rem)] font-light italic leading-[0.92] tracking-[-0.02em] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]">
+                Culture in Motion
               </h2>
               <p className="label mt-4 text-white/80">
-                Social House · Digital · Influencer · Events
+                The Creative Social House
               </p>
               <div className="pointer-events-auto mt-7 flex flex-wrap items-center justify-center gap-3">
                 <button
@@ -237,7 +267,7 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
             </motion.div>
 
             {/* Bottom Frosted-Glass Discipline & Client Bar Inside Reel */}
-            <div className="absolute inset-x-3.5 bottom-3.5 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-white backdrop-blur-xl md:inset-x-6 md:bottom-5 md:px-6">
+            <div className="absolute inset-x-4 bottom-4 z-20 mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/50 px-4 py-2.5 text-white backdrop-blur-md md:inset-x-8 md:bottom-6 md:px-6">
               <div className="flex flex-wrap items-center gap-1.5">
                 {DISCIPLINES.map((d, idx) => {
                   const selected = idx === activeIdx;
@@ -280,25 +310,27 @@ export function Hero({ onOpenContact, onSelectClient }: HeroProps) {
         </div>
       </div>
 
-      {/* Uniform Real Client Logos Marquee right after full-screen reveal */}
+      {/* Uniform Real Client Logos Marquee (exact 2-copy loop for seamless -50% wrap) */}
       <div className="overflow-hidden border-y border-[var(--border-subtle)] bg-[var(--bg-primary)] py-6">
         <div className="animate-marquee items-center">
-          {[...realLogoClients, ...realLogoClients, ...realLogoClients].map(
-            (client, idx) => (
-              <MarqueeClientLogo
-                key={`${client.slug}-${idx}`}
-                client={client}
-                onSelect={() => onSelectClient(client)}
-              />
-            )
-          )}
+          {[...realLogoClients, ...realLogoClients].map((client, idx) => (
+            <MarqueeClientLogo
+              key={`${client.slug}-${idx}`}
+              client={client}
+              onSelect={() => onSelectClient(client)}
+            />
+          ))}
         </div>
       </div>
 
-      {/* Full-Screen Showreel Modal (with Sound) */}
+      {/* Full-Screen Showreel Modal (with Sound + Escape support) */}
       <AnimatePresence>
         {reelOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="The Creative Social House Showreel"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { ThemeProvider } from './context/ThemeContext';
 import { VenomTransition } from './components/VenomTransition';
@@ -21,12 +21,19 @@ function AppShell() {
   const [activeClient, setActiveClient] = useState<ClientWork | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [contactNote, setContactNote] = useState('');
+  const [contactService, setContactService] = useState<string | undefined>(undefined);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
+  const [heroReelOpen, setHeroReelOpen] = useState(false);
+
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.05,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
     });
+    lenisRef.current = lenis;
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -38,11 +45,31 @@ function AppShell() {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
-  const openContact = (note = '') => {
+  // True Lenis + body scroll-lock whenever any modal, drawer, or portal menu is open
+  const anyOverlayOpen =
+    Boolean(activeClient) || contactOpen || navMenuOpen || heroReelOpen;
+
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (anyOverlayOpen) {
+      lenis?.stop();
+      document.body.style.overflow = 'hidden';
+    } else {
+      lenis?.start();
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [anyOverlayOpen]);
+
+  const openContact = (note = '', service?: string) => {
     setContactNote(note);
+    setContactService(service);
     setContactOpen(true);
   };
 
@@ -54,18 +81,22 @@ function AppShell() {
 
       {!preloaderDone && <Preloader onComplete={() => setPreloaderDone(true)} />}
 
-      <Navbar onOpenContact={() => openContact()} />
+      <Navbar
+        onOpenContact={() => openContact()}
+        onMenuStateChange={setNavMenuOpen}
+      />
 
       <main>
         <Hero
           onOpenContact={() => openContact()}
           onSelectClient={(client) => setActiveClient(client)}
+          onModalStateChange={setHeroReelOpen}
         />
         <CinemaReelSpread />
         <PortfolioSection onSelectClient={(client) => setActiveClient(client)} />
         <ReelsShowcase onSelectClient={(client) => setActiveClient(client)} />
         <ServicesDeck
-          onOpenContact={() => openContact()}
+          onOpenContact={(note, service) => openContact(note, service)}
           onSelectClient={(client) => setActiveClient(client)}
         />
       </main>
@@ -83,6 +114,7 @@ function AppShell() {
       <ContactDrawer
         open={contactOpen}
         initialNote={contactNote}
+        initialService={contactService}
         onClose={() => setContactOpen(false)}
       />
     </div>
