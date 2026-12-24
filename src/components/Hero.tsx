@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   AnimatePresence,
-  useInView,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -91,26 +90,11 @@ export function Hero({
   const [reelOpen, setReelOpen] = useState(false);
   const [overlayInteractive, setOverlayInteractive] = useState(false);
   const [barInteractive, setBarInteractive] = useState(false);
-  const [inlineVideoErr, setInlineVideoErr] = useState(false);
   const [modalVideoErr, setModalVideoErr] = useState(false);
 
   const runwayRef = useRef<HTMLDivElement>(null);
-  const inlineVideoRef = useRef<HTMLVideoElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  const isHeroInView = useInView(runwayRef, { margin: '200px 0px 200px 0px' });
-
   useDialogFocus(reelOpen, modalRef);
-
-  // Pause hero video automatically when scrolled past or when modal is open
-  useEffect(() => {
-    const vid = inlineVideoRef.current;
-    if (!vid) return;
-    if (isHeroInView && !reelOpen) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
-  }, [isHeroInView, reelOpen, activeIdx]);
 
   // Notify App for Lenis scroll-locking + Escape key support for Showreel modal
   useEffect(() => {
@@ -152,13 +136,15 @@ export function Hero({
 
   const active = DISCIPLINES[activeIdx];
   const featured = CLIENTS[active.featuredIdx];
-  const inlineVideoSrc = resolveR2Asset(active.videoR2Key);
+  const featuredCoverSrc = resolveR2Asset(
+    featured.cover.r2Key,
+    featured.cover.fallbackUrl
+  );
   const showreelSrc = resolveR2Asset(SHOWREEL_R2_KEY);
   const realLogoClients = CLIENTS.filter((c) => c.hasRealLogo);
 
   const selectDiscipline = (idx: number) => {
     setActiveIdx(idx);
-    setInlineVideoErr(false);
   };
 
   return (
@@ -227,32 +213,25 @@ export function Hero({
             </motion.div>
           </motion.div>
 
-          {/* Full-Bleed Stage Expanded via Pure GPU transform (zero clip-path software raster!) */}
+          {/* Full-Bleed Stage Expanded via Pure GPU transform — crisp native landscape photography */}
           <motion.div
             style={{ scale: stageScale, y: stageY }}
             className="absolute inset-0 z-20 origin-center overflow-hidden rounded-2xl bg-[#0E0E0E] will-change-transform"
           >
-            {isR2Configured && inlineVideoSrc && !inlineVideoErr ? (
-              <video
-                ref={inlineVideoRef}
-                key={inlineVideoSrc}
-                src={inlineVideoSrc}
-                poster={resolveR2Asset(featured.cover.r2Key)}
-                autoPlay
-                muted
-                loop
-                playsInline
-                onError={() => setInlineVideoErr(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <img
-                src={resolveR2Asset(featured.cover.r2Key)}
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={featuredCoverSrc}
+                src={featuredCoverSrc}
                 alt={featured.name}
+                fetchPriority="high"
                 decoding="async"
-                className="h-full w-full object-cover"
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.65, ease: EASE }}
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
-            )}
+            </AnimatePresence>
 
             {/* Dynamic dark cinema scrim */}
             <motion.div
