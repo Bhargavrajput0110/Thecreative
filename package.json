@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.775.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "framer-motion": "^12.6.0",
     "lenis": "^1.2.3",
     "lucide-react": "^0.487.0",
@@ -33,4 +34,3 @@
     "rollup": "npm:@rollup/wasm-node@^4.39.0"
   }
 }
-

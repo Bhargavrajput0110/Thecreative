@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
-import { CLIENTS, type ClientWork } from '../data/clients';
+import { type ClientWork } from '../data/clients';
 import { isR2Configured, resolveR2Asset } from '../lib/r2';
+import { useCms } from '../context/CmsContext';
 import { SectionLabel } from './SectionLabel';
 import { EASE } from '../lib/motion';
 
@@ -133,6 +134,7 @@ function ReelCard({
  * Disables CSS snap during active drag so drag-scrubbing is buttery smooth.
  */
 export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
+  const { cms } = useCms();
   const scroller = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const [canPrev, setCanPrev] = useState(false);
@@ -144,7 +146,7 @@ export function ReelsShowcase({ onSelectClient }: ReelsShowcaseProps) {
   const boundsRafRef = useRef<number | null>(null);
   const targetLeftRef = useRef(0);
 
-  const videoClients = CLIENTS.filter(
+  const videoClients = cms.clients.filter(
     (c) => c.hasRealMedia && c.gallery.some((g) => g.type === 'video')
   );
 

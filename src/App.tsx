@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
+import { CmsProvider } from './context/CmsContext';
 import { VenomTransition } from './components/VenomTransition';
 import { Preloader } from './components/Preloader';
 import { CustomCursor } from './components/CustomCursor';
@@ -108,19 +109,21 @@ export function App() {
 
   return (
     <ThemeProvider>
-      {isAdminRoute ? (
-        <Suspense
-          fallback={
-            <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)] text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-              Loading Admin...
-            </div>
-          }
-        >
-          <AdminPanel />
-        </Suspense>
-      ) : (
-        <AppShell />
-      )}
+      <CmsProvider>
+        {isAdminRoute ? (
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)] text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+                Loading Admin...
+              </div>
+            }
+          >
+            <AdminPanel />
+          </Suspense>
+        ) : (
+          <AppShell />
+        )}
+      </CmsProvider>
     </ThemeProvider>
   );
 }

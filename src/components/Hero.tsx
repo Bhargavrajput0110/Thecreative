@@ -7,8 +7,9 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowUpRight, Play, X } from 'lucide-react';
-import { CLIENTS, type ClientWork } from '../data/clients';
-import { isR2Configured, resolveR2Asset, SHOWREEL_R2_KEY } from '../lib/r2';
+import { type ClientWork } from '../data/clients';
+import { isR2Configured, resolveR2Asset } from '../lib/r2';
+import { useCms } from '../context/CmsContext';
 import { EASE } from '../lib/motion';
 import { Magnetic } from './Magnetic';
 import { useDialogFocus } from '../hooks/useDialogFocus';
@@ -134,14 +135,16 @@ export function Hero({
   const overlayTextY = useTransform(scrollYProgress, [0.28, 0.62], [36, 0]);
   const barOpacity = useTransform(scrollYProgress, [0.12, 0.42], [0, 1]);
 
+  const { cms } = useCms();
+  const clients = cms.clients;
   const active = DISCIPLINES[activeIdx];
-  const featured = CLIENTS[active.featuredIdx];
+  const featured = clients[active.featuredIdx] || clients[0];
   const featuredCoverSrc = resolveR2Asset(
     featured.cover.r2Key,
     featured.cover.fallbackUrl
   );
-  const showreelSrc = resolveR2Asset(SHOWREEL_R2_KEY);
-  const realLogoClients = CLIENTS.filter((c) => c.hasRealLogo);
+  const showreelSrc = resolveR2Asset(cms.hero.showreelR2Key);
+  const realLogoClients = clients.filter((c) => c.hasRealLogo);
 
   const selectDiscipline = (idx: number) => {
     setActiveIdx(idx);
@@ -167,7 +170,7 @@ export function Hero({
                 transition={{ duration: 1, ease: EASE }}
                 className="font-serif text-[clamp(2.5rem,6.4vw,6rem)] font-light uppercase leading-[0.92] tracking-[0.04em] text-[var(--ink-primary)]"
               >
-                The Creative
+                {cms.hero.title}
               </motion.h1>
             </div>
 
@@ -177,10 +180,10 @@ export function Hero({
               transition={{ duration: 0.8, delay: 0.14, ease: EASE }}
               className="label mt-3 text-[10px] leading-relaxed text-[var(--ink-secondary)] sm:text-[11px]"
             >
-              <span>Vadodara, India</span>
+              <span>{cms.hero.location}</span>
               <span className="hidden sm:inline"> · </span>
               <br className="sm:hidden" />
-              <span>Digital · Influencer · Event Marketing</span>
+              <span>{cms.hero.disciplinesLine}</span>
             </motion.p>
 
             <motion.div
@@ -259,7 +262,7 @@ export function Hero({
               className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 pb-16 text-center text-white will-change-transform"
             >
               <h2 className="font-serif text-[clamp(3rem,7.4vw,7rem)] font-light italic leading-[0.92] tracking-[-0.02em] text-white [text-shadow:0_6px_30px_rgba(0,0,0,0.45)]">
-                Culture in Motion
+                {cms.hero.overlayTitle}
               </h2>
               <p className="label mt-4 text-white/80">
                 The Creative Social House · Vadodara, India

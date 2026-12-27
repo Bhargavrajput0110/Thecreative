@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import {
-  CLIENTS,
   type ClientCategory,
   type ClientWork,
 } from '../data/clients';
 import { isR2Configured, resolveR2Asset } from '../lib/r2';
+import { useCms } from '../context/CmsContext';
 import { EASE } from '../lib/motion';
 import { SectionLabel } from './SectionLabel';
 
@@ -83,13 +83,14 @@ function ClientLogoTile({
  * Clean single scrim, boundary-aware Prev/Next buttons, plus merged Client Roster below.
  */
 export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
+  const { cms } = useCms();
   const [activeCategory, setActiveCategory] = useState<'All' | ClientCategory>('All');
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
   const railRef = useRef<HTMLDivElement>(null);
   const boundsRafRef = useRef<number | null>(null);
 
-  const realWorkClients = CLIENTS.filter((c) => c.hasRealMedia);
+  const realWorkClients = cms.clients.filter((c) => c.hasRealMedia);
   const availableCategories: Array<'All' | ClientCategory> = [
     'All',
     ...Array.from(new Set(realWorkClients.map((c) => c.category))),
@@ -270,7 +271,7 @@ export function PortfolioSection({ onSelectClient }: PortfolioSectionProps) {
           </div>
 
           <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {CLIENTS.filter((c) => c.hasRealLogo).map((client) => (
+            {cms.clients.filter((c) => c.hasRealLogo).map((client) => (
               <ClientLogoTile
                 key={client.slug}
                 client={client}

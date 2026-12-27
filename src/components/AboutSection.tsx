@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { EASE } from '../lib/motion';
+import { resolveR2Asset } from '../lib/r2';
+import { useCms } from '../context/CmsContext';
 import { SectionLabel } from './SectionLabel';
 import { Magnetic } from './Magnetic';
 
@@ -15,6 +17,9 @@ const STUDIO_PILLARS = [
 ];
 
 export function AboutSection({ onOpenContact }: AboutSectionProps) {
+  const { cms } = useCms();
+  const { about } = cms;
+
   return (
     <section
       id="about"
@@ -33,18 +38,11 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
             className="lg:col-span-6"
           >
             <h2 className="font-serif text-[clamp(2.3rem,4.6vw,4.3rem)] font-light leading-[1.02] tracking-[-0.02em] text-[var(--ink-primary)]">
-              A creative house rooted in{' '}
-              <span className="italic">Vadodara</span>, built for brands people
-              talk about.
+              {about.headline}
             </h2>
 
             <p className="mt-7 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] md:text-lg">
-              The Creative Social House is a multidisciplinary marketing studio
-              working at the intersection of editorial direction, motion
-              storytelling, creator culture, and live experiences. From
-              neighbourhood restrocafes and specialty roasters to couture labels,
-              fragrance houses, and floral ateliers — we turn everyday touchpoints
-              into lasting cultural presence.
+              {about.description}
             </p>
 
             {/* Grounded Studio Facts */}
@@ -95,15 +93,15 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
               <div className="col-span-7">
                 <div className="group aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
                   <img
-                    src="/images/about/founder-portrait.jpg"
-                    alt="The Creative Social House founder in studio holding campaign folder"
+                    src={resolveR2Asset(about.photos[0], '/images/about/founder-portrait.jpg')}
+                    alt={about.photoCaptions[0]}
                     loading="lazy"
                     decoding="async"
                     className="media-grade h-full w-full object-cover object-top"
                   />
                 </div>
                 <p className="label mt-2.5 text-[var(--ink-muted)]">
-                  01 / The Creative Social House
+                  {about.photoCaptions[0]}
                 </p>
               </div>
 
@@ -112,30 +110,30 @@ export function AboutSection({ onOpenContact }: AboutSectionProps) {
                 <div>
                   <div className="group aspect-[4/3] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
                     <img
-                      src="/images/about/studio-flatlay.jpg"
-                      alt="Monochrome studio flatlay with campaign sheets, laptop and coffee"
+                      src={resolveR2Asset(about.photos[1], '/images/about/studio-flatlay.jpg')}
+                      alt={about.photoCaptions[1]}
                       loading="lazy"
                       decoding="async"
                       className="media-grade h-full w-full object-cover object-bottom"
                     />
                   </div>
                   <p className="label mt-2 text-[var(--ink-muted)]">
-                    02 / Studio Notes
+                    {about.photoCaptions[1]}
                   </p>
                 </div>
 
                 <div>
                   <div className="group aspect-[4/5] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]">
                     <img
-                      src="/images/about/creative-direction.jpg"
-                      alt="Creative direction session with laptop in studio"
+                      src={resolveR2Asset(about.photos[2], '/images/about/creative-direction.jpg')}
+                      alt={about.photoCaptions[2]}
                       loading="lazy"
                       decoding="async"
                       className="media-grade h-full w-full object-cover object-top"
                     />
                   </div>
                   <p className="label mt-2 text-[var(--ink-muted)]">
-                    03 / Direction
+                    {about.photoCaptions[2]}
                   </p>
                 </div>
               </div>
