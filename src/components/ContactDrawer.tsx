@@ -40,6 +40,8 @@ export function ContactDrawer({
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(initialNote);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [copied, setCopied] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -47,6 +49,8 @@ export function ContactDrawer({
 
   const handleResetAndClose = useCallback(() => {
     setSubmitted(false);
+    setSubmitting(false);
+    setSubmitError('');
     setCopied(false);
     setName('');
     setBrand('');
@@ -84,9 +88,40 @@ export function ContactDrawer({
     });
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          brand,
+          contact: email,
+          vertical,
+          services: selectedServices,
+          message,
+          source: initialService ? `Service: ${initialService}` : 'Website Brief',
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Could not submit brief. Please try again.');
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Network error. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCopyBrief = () => {
@@ -312,11 +347,21 @@ export function ContactDrawer({
                     />
                   </div>
 
+                  {submitError && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-500"
+                    >
+                      {submitError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full rounded-full bg-[var(--inv-bg)] py-4 text-xs font-medium uppercase tracking-[0.16em] text-[var(--inv-ink)] transition-opacity hover:opacity-85"
+                    disabled={submitting}
+                    className="w-full rounded-full bg-[var(--inv-bg)] py-4 text-xs font-medium uppercase tracking-[0.16em] text-[var(--inv-ink)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
                   >
-                    Send Campaign Brief
+                    {submitting ? 'Sending Brief...' : 'Send Campaign Brief'}
                   </button>
                 </form>
               )}

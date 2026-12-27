@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { VenomTransition } from './components/VenomTransition';
 import { Preloader } from './components/Preloader';
@@ -16,6 +16,8 @@ import { Footer } from './components/Footer';
 import { ClientCaseModal } from './components/ClientCaseModal';
 import { ContactDrawer } from './components/ContactDrawer';
 import type { ClientWork } from './data/clients';
+
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
 
 function AppShell() {
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -100,9 +102,25 @@ function AppShell() {
 }
 
 export function App() {
+  const isAdminRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.replace(/\/+$/, '') === '/admin';
+
   return (
     <ThemeProvider>
-      <AppShell />
+      {isAdminRoute ? (
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)] text-xs uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+              Loading Admin...
+            </div>
+          }
+        >
+          <AdminPanel />
+        </Suspense>
+      ) : (
+        <AppShell />
+      )}
     </ThemeProvider>
   );
 }
