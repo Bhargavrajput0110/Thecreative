@@ -7,6 +7,7 @@ import {
   saveLead,
   verifyAdminRequest,
 } from './_lib/leadsStore.js';
+import { analyzeLeadIntelligence } from './_lib/leadIntelligence.js';
 
 function parseBody(req) {
   if (!req.body) return {};
@@ -48,7 +49,7 @@ export default async function handler(req, res) {
       }
 
       const now = new Date().toISOString();
-      const lead = {
+      const baseLead = {
         id: `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`,
         name,
         brand,
@@ -59,9 +60,23 @@ export default async function handler(req, res) {
         status: 'New',
         notes: '',
         estimatedValue: '',
+        followUpDate: '',
+        assignee: 'Unassigned',
         source: sanitizeText(body.source, 80) || 'Website Brief',
         createdAt: now,
         updatedAt: now,
+      };
+      const ai = analyzeLeadIntelligence(baseLead);
+      const lead = {
+        ...baseLead,
+        ai,
+        activities: [
+          {
+            at: now,
+            type: 'created',
+            text: `Lead captured via ${baseLead.source} · AI Fit Score ${ai.score}/100 (${ai.tier})`,
+          },
+        ],
       };
 
       await saveLead(lead);
@@ -74,7 +89,12 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      const leads = await listLeads();
+      const rawLeads = await listLeads();
+      const leads = rawLeads.map((l) => ({
+        ...l,
+        ai: l.ai || analyzeLeadIntelligence(l),
+        activities: Array.isArray(l.activities) ? l.activities : [],
+      }));
       return res.status(200).json({ leads });
     }
 
@@ -90,23 +110,70 @@ export default async function handler(req, res) {
         return res.status(404).json({ error: 'Lead not found.' });
       }
 
+      const now = new Date().toISOString();
       const nextStatus =
         typeof body.status === 'string' && LEAD_STATUSES.includes(body.status)
           ? body.status
           : existing.status;
 
-      const updated = {
+      const nextNotes =
+        typeof body.notes === 'string'
+          ? sanitizeText(body.notes, 4000)
+          : existing.notes || '';
+      const nextValue =
+        typeof body.estimatedValue === 'string'
+          ? sanitizeText(body.estimatedValue, 60)
+          : existing.estimatedValue || '';
+      const nextFollowUp =
+        typeof body.followUpDate === 'string'
+          ? sanitizeText(body.followUpDate, 40)
+          : existing.followUpDate || '';
+      const nextAssignee =
+        typeof body.assignee === 'string'
+          ? sanitizeText(body.assignee, 80)
+          : existing.assignee || 'Unassigned';
+
+      const activities = Array.isArray(existing.activities)
+        ? [...existing.activities]
+        : [];
+      if (nextStatus !== existing.status) {
+        activities.unshift({
+          at: now,
+          type: 'stage',
+          text: `Moved stage: ${existing.status} → ${nextStatus}`,
+        });
+      }
+      if (nextFollowUp && nextFollowUp !== existing.followUpDate) {
+        activities.unshift({
+          at: now,
+          type: 'followup',
+          text: `Scheduled follow-up for ${nextFollowUp}`,
+        });
+      }
+      if (
+        typeof body.notes === 'string' &&
+        nextNotes !== (existing.notes || '')
+      ) {
+        activities.unshift({
+          at: now,
+          type: 'note',
+          text: 'Updated internal CRM notes & deal info',
+        });
+      }
+
+      const merged = {
         ...existing,
         status: nextStatus,
-        notes:
-          typeof body.notes === 'string'
-            ? sanitizeText(body.notes, 4000)
-            : existing.notes || '',
-        estimatedValue:
-          typeof body.estimatedValue === 'string'
-            ? sanitizeText(body.estimatedValue, 60)
-            : existing.estimatedValue || '',
-        updatedAt: new Date().toISOString(),
+        notes: nextNotes,
+        estimatedValue: nextValue,
+        followUpDate: nextFollowUp,
+        assignee: nextAssignee,
+        activities: activities.slice(0, 20),
+        updatedAt: now,
+      };
+      const updated = {
+        ...merged,
+        ai: analyzeLeadIntelligence(merged),
       };
 
       await saveLead(updated);

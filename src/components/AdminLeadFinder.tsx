@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Compass, MapPin, Plus, Sparkles } from 'lucide-react';
-import type { Lead } from '../types/lead';
+import type { Lead, LeadAiIntelligence } from '../types/lead';
 
 interface DiscoveredBusiness {
   brand: string;
@@ -11,6 +11,7 @@ interface DiscoveredBusiness {
   rating?: string;
   vertical: string;
   services: string[];
+  ai?: LeadAiIntelligence;
   alreadyInCrm: boolean;
 }
 
@@ -274,12 +275,26 @@ export function AdminLeadFinder({
                   <h3 className="font-serif text-2xl font-light leading-tight">
                     {item.brand}
                   </h3>
-                  {item.rating && (
-                    <span className="shrink-0 rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] text-[var(--ink-muted)]">
-                      {item.rating}
+                  {item.ai && (
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                        item.ai.tier === 'Hot'
+                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                          : item.ai.tier === 'Warm'
+                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      AI {item.ai.score} · {item.ai.tier}
                     </span>
                   )}
                 </div>
+
+                {item.ai && (
+                  <p className="mt-1 text-[10px] text-[var(--ink-muted)]">
+                    Est. Conv: {item.ai.conversionProbability}% · {item.ai.suggestedRetainer}
+                  </p>
+                )}
 
                 <p className="mt-2 flex items-start gap-1.5 text-xs text-[var(--ink-secondary)]">
                   <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
@@ -334,3 +349,4 @@ export function AdminLeadFinder({
     </div>
   );
 }
+

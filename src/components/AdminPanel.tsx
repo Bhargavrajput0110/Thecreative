@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  Brain,
+  Calendar,
   Check,
+  Clock,
+  Copy,
   Download,
+  Flame,
   Lock,
   LogOut,
   Mail,
@@ -11,13 +16,21 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
+  User,
   X,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { AdminLeadFinder } from './AdminLeadFinder';
 import { AdminCmsEditor } from './AdminCmsEditor';
-import { LEAD_STATUSES, type Lead, type LeadStatus } from '../types/lead';
+import {
+  LEAD_STATUSES,
+  type Lead,
+  type LeadAiPitch,
+  type LeadStatus,
+  type LeadTier,
+} from '../types/lead';
 
 const TOKEN_STORAGE_KEY = 'tcsh_admin_token';
 
@@ -30,6 +43,19 @@ const STATUS_BADGE: Record<LeadStatus, string> = {
   Won: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
   Lost: 'bg-[var(--bg-elevated)] text-[var(--ink-muted)] border-[var(--border-subtle)]',
 };
+
+const TIER_BADGE: Record<LeadTier, string> = {
+  Hot: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+  Warm: 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  Cold: 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--ink-muted)]',
+};
+
+const ASSIGNEE_OPTIONS = [
+  'Unassigned',
+  'Creative Director',
+  'Account Lead',
+  'Growth Strategist',
+];
 
 const SERVICE_OPTIONS = [
   'Digital Marketing',
@@ -98,6 +124,7 @@ export function AdminPanel() {
   const [error, setError] = useState('');
 
   const [statusFilter, setStatusFilter] = useState<'All' | LeadStatus>('All');
+  const [sortBy, setSortBy] = useState<'newest' | 'ai-score'>('ai-score');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'pipeline' | 'finder' | 'cms'>(
@@ -106,9 +133,16 @@ export function AdminPanel() {
 
   const [notesDraft, setNotesDraft] = useState('');
   const [valueDraft, setValueDraft] = useState('');
+  const [followUpDraft, setFollowUpDraft] = useState('');
+  const [assigneeDraft, setAssigneeDraft] = useState('Unassigned');
   const [saving, setSaving] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // AI Pitch Generator state
+  const [pitchLoading, setPitchLoading] = useState(false);
+  const [aiPitch, setAiPitch] = useState<LeadAiPitch | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Manual Lead Modal
   const [addOpen, setAddOpen] = useState(false);
@@ -130,8 +164,11 @@ export function AdminPanel() {
     if (selectedLead) {
       setNotesDraft(selectedLead.notes || '');
       setValueDraft(selectedLead.estimatedValue || '');
+      setFollowUpDraft(selectedLead.followUpDate || '');
+      setAssigneeDraft(selectedLead.assignee || 'Unassigned');
       setConfirmDelete(false);
       setSavedToast(false);
+      setAiPitch(null);
     }
   }, [selectedLead]);
 
@@ -206,7 +243,9 @@ export function AdminPanel() {
 
   const updateLead = async (
     id: string,
-    patch: Partial<Pick<Lead, 'status' | 'notes' | 'estimatedValue'>>
+    patch: Partial<
+      Pick<Lead, 'status' | 'notes' | 'estimatedValue' | 'followUpDate' | 'assignee'>
+    >
   ) => {
     setSaving(true);
     setError('');
@@ -236,6 +275,55 @@ export function AdminPanel() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleGenerateAiPitch = async (lead: Lead) => {
+    setPitchLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/ai-pitch', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ leadId: lead.id, lead }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.pitch) {
+        throw new Error(data.error || 'Could not generate AI pitch.');
+      }
+      setAiPitch(data.pitch);
+      // Append activity locally for instant UI feedback
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === lead.id
+            ? {
+                ...l,
+                activities: [
+                  {
+                    at: new Date().toISOString(),
+                    type: 'ai',
+                    text: `Generated AI outreach pitch (${data.pitch.engine})`,
+                  },
+                  ...(l.activities || []),
+                ],
+              }
+            : l
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'AI pitch failed.');
+    } finally {
+      setPitchLoading(false);
+    }
+  };
+
+  const copyText = (key: string, text: string) => {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    }).catch(() => {});
   };
 
   const deleteLead = async (id: string) => {
@@ -316,7 +404,7 @@ export function AdminPanel() {
 
   const filteredLeads = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return leads.filter((l) => {
+    const list = leads.filter((l) => {
       if (statusFilter !== 'All' && l.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -329,7 +417,29 @@ export function AdminPanel() {
         (l.notes || '').toLowerCase().includes(q)
       );
     });
-  }, [leads, statusFilter, search]);
+    if (sortBy === 'ai-score') {
+      return [...list].sort((a, b) => (b.ai?.score || 0) - (a.ai?.score || 0));
+    }
+    return [...list].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [leads, statusFilter, search, sortBy]);
+
+  const aiMetrics = useMemo(() => {
+    if (leads.length === 0) return { avgScore: 0, hotCount: 0, avgConv: 0 };
+    const totalScore = leads.reduce((s, l) => s + (l.ai?.score || 0), 0);
+    const totalConv = leads.reduce(
+      (s, l) => s + (l.ai?.conversionProbability || 0),
+      0
+    );
+    const hotCount = leads.filter((l) => l.ai?.tier === 'Hot').length;
+    return {
+      avgScore: Math.round(totalScore / leads.length),
+      hotCount,
+      avgConv: Math.round(totalConv / leads.length),
+    };
+  }, [leads]);
 
   const exportCsv = () => {
     const headers = [
@@ -568,7 +678,38 @@ export function AdminPanel() {
           })}
         </div>
 
-        {/* Search Bar + Error */}
+        {/* AI/ML CRM Intelligence Summary Strip */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-3.5">
+            <div>
+              <p className="label text-[var(--ink-muted)]">Avg ML Fit Score</p>
+              <p className="mt-1 font-serif text-2xl font-light tabular-nums">
+                {aiMetrics.avgScore} <span className="text-sm text-[var(--ink-muted)]">/ 100</span>
+              </p>
+            </div>
+            <Brain className="h-5 w-5 text-[var(--ink-muted)]" />
+          </div>
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-3.5">
+            <div>
+              <p className="label text-[var(--ink-muted)]">Hot Priority Leads</p>
+              <p className="mt-1 font-serif text-2xl font-light tabular-nums">
+                {aiMetrics.hotCount}
+              </p>
+            </div>
+            <Flame className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-5 py-3.5">
+            <div>
+              <p className="label text-[var(--ink-muted)]">Predicted Conv. Rate</p>
+              <p className="mt-1 font-serif text-2xl font-light tabular-nums">
+                {aiMetrics.avgConv}%
+              </p>
+            </div>
+            <Sparkles className="h-5 w-5 text-[var(--ink-muted)]" />
+          </div>
+        </div>
+
+        {/* Search Bar + Sort Toggle */}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
@@ -581,10 +722,35 @@ export function AdminPanel() {
             />
           </div>
 
-          <p className="label text-[var(--ink-muted)]">
-            Showing {filteredLeads.length} of {leads.length} lead
-            {leads.length === 1 ? '' : 's'}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setSortBy('ai-score')}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  sortBy === 'ai-score'
+                    ? 'bg-[var(--inv-bg)] font-medium text-[var(--inv-ink)]'
+                    : 'text-[var(--ink-secondary)]'
+                }`}
+              >
+                AI Priority
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortBy('newest')}
+                className={`rounded-full px-3 py-1 transition-colors ${
+                  sortBy === 'newest'
+                    ? 'bg-[var(--inv-bg)] font-medium text-[var(--inv-ink)]'
+                    : 'text-[var(--ink-secondary)]'
+                }`}
+              >
+                Newest
+              </button>
+            </div>
+            <p className="label text-[var(--ink-muted)]">
+              {filteredLeads.length} / {leads.length}
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -638,6 +804,15 @@ export function AdminPanel() {
                           >
                             {lead.status}
                           </span>
+                          {lead.ai && (
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                                TIER_BADGE[lead.ai.tier]
+                              }`}
+                            >
+                              AI {lead.ai.score} · {lead.ai.tier}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                           {lead.name} · {lead.contact}
@@ -770,6 +945,123 @@ export function AdminPanel() {
                   </div>
                 </div>
 
+                {/* Explainable AI (XAI) Lead Intelligence Card */}
+                {selectedLead.ai && (
+                  <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                        <Brain className="h-3.5 w-3.5" />
+                        ML Lead Intelligence ({selectedLead.ai.modelVersion})
+                      </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                          TIER_BADGE[selectedLead.ai.tier]
+                        }`}
+                      >
+                        {selectedLead.ai.score}/100 · {selectedLead.ai.conversionProbability}% Conv.
+                      </span>
+                    </div>
+
+                    <div className="mt-3 space-y-2">
+                      {selectedLead.ai.factors.map((f) => (
+                        <div key={f.label}>
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-medium text-[var(--ink-primary)]">
+                              {f.label}
+                            </span>
+                            <span className="tabular-nums text-[var(--ink-muted)]">
+                              {f.value}%
+                            </span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-secondary)]">
+                            <div
+                              style={{ width: `${Math.max(6, f.value)}%` }}
+                              className="h-full rounded-full bg-[var(--inv-bg)]"
+                            />
+                          </div>
+                          <p className="mt-0.5 text-[10px] text-[var(--ink-muted)]">
+                            {f.detail}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 text-[11px]">
+                      <span className="text-[var(--ink-muted)]">
+                        Suggested Retainer:
+                      </span>
+                      <span className="font-medium text-[var(--ink-primary)]">
+                        {selectedLead.ai.suggestedRetainer}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* 1-Click Generative AI Outreach Pitch */}
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    disabled={pitchLoading}
+                    onClick={() => handleGenerateAiPitch(selectedLead)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-primary)] px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--inv-bg)] hover:text-[var(--inv-ink)] disabled:opacity-55"
+                  >
+                    <Sparkles className={`h-3.5 w-3.5 ${pitchLoading ? 'animate-spin' : ''}`} />
+                    {pitchLoading
+                      ? 'Generating Personalized Pitch...'
+                      : aiPitch
+                        ? 'Regenerate AI Pitch & Strategy'
+                        : 'Generate AI Pitch & Strategy'}
+                  </button>
+
+                  {aiPitch && (
+                    <div className="mt-3 space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-4 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="label text-[var(--ink-muted)]">
+                          Engine: {aiPitch.engine}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText('wa', aiPitch.whatsappPitch)}
+                          className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                        >
+                          <Copy className="h-3 w-3" />
+                          {copiedKey === 'wa' ? 'Copied' : 'Copy WhatsApp'}
+                        </button>
+                      </div>
+
+                      <p className="whitespace-pre-line rounded-lg bg-[var(--bg-secondary)] p-3 leading-relaxed text-[var(--ink-primary)]">
+                        {aiPitch.whatsappPitch}
+                      </p>
+
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <span className="label text-[var(--ink-muted)]">
+                            3-Point Campaign Strategy
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              copyText(
+                                'email',
+                                `Subject: ${aiPitch.emailSubject}\n\n${aiPitch.emailBody}`
+                              )
+                            }
+                            className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                          >
+                            <Copy className="h-3 w-3" />
+                            {copiedKey === 'email' ? 'Copied Email' : 'Copy Email'}
+                          </button>
+                        </div>
+                        <ul className="space-y-1.5 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                          {aiPitch.campaignIdeas.map((idea, idx) => (
+                            <li key={idx}>{idea}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {/* Campaign Goals */}
                 <div className="mt-5">
                   <p className="label mb-1.5 text-[var(--ink-muted)]">Campaign Brief</p>
@@ -778,22 +1070,61 @@ export function AdminPanel() {
                   </p>
                 </div>
 
-                {/* Estimated Value + Internal Notes */}
+                {/* Full CRM Fields: Deal Value, Follow-up Date, Assignee & Notes */}
                 <div className="mt-5 space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="lead-value"
+                        className="label mb-1.5 block text-[var(--ink-muted)]"
+                      >
+                        Deal Value
+                      </label>
+                      <input
+                        id="lead-value"
+                        value={valueDraft}
+                        onChange={(e) => setValueDraft(e.target.value)}
+                        placeholder={selectedLead.ai?.suggestedRetainer || '₹65,000 / mo'}
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="lead-followup"
+                        className="label mb-1.5 flex items-center gap-1 text-[var(--ink-muted)]"
+                      >
+                        <Calendar className="h-3 w-3" /> Follow-up Date
+                      </label>
+                      <input
+                        id="lead-followup"
+                        type="date"
+                        value={followUpDraft}
+                        onChange={(e) => setFollowUpDraft(e.target.value)}
+                        className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                      />
+                    </div>
+                  </div>
+
                   <div>
                     <label
-                      htmlFor="lead-value"
-                      className="label mb-1.5 block text-[var(--ink-muted)]"
+                      htmlFor="lead-assignee"
+                      className="label mb-1.5 flex items-center gap-1 text-[var(--ink-muted)]"
                     >
-                      Estimated Deal Value
+                      <User className="h-3 w-3" /> Assigned Owner
                     </label>
-                    <input
-                      id="lead-value"
-                      value={valueDraft}
-                      onChange={(e) => setValueDraft(e.target.value)}
-                      placeholder="e.g. ₹65,000 / month"
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
-                    />
+                    <select
+                      id="lead-assignee"
+                      value={assigneeDraft}
+                      onChange={(e) => setAssigneeDraft(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                    >
+                      {ASSIGNEE_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>
@@ -801,15 +1132,15 @@ export function AdminPanel() {
                       htmlFor="lead-notes"
                       className="label mb-1.5 block text-[var(--ink-muted)]"
                     >
-                      Internal Notes &amp; Follow-up
+                      Internal CRM Notes
                     </label>
                     <textarea
                       id="lead-notes"
-                      rows={4}
+                      rows={3}
                       value={notesDraft}
                       onChange={(e) => setNotesDraft(e.target.value)}
-                      placeholder="Call summary, proposal link, next follow-up date..."
-                      className="w-full resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3.5 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                      placeholder="Call summary, proposal link, client objections..."
+                      className="w-full resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-3 text-xs text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
                     />
                   </div>
 
@@ -821,6 +1152,8 @@ export function AdminPanel() {
                         updateLead(selectedLead.id, {
                           notes: notesDraft,
                           estimatedValue: valueDraft,
+                          followUpDate: followUpDraft,
+                          assignee: assigneeDraft,
                         })
                       }
                       className="inline-flex items-center gap-2 rounded-full bg-[var(--inv-bg)] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-opacity hover:opacity-85 disabled:opacity-50"
@@ -832,7 +1165,7 @@ export function AdminPanel() {
                       ) : saving ? (
                         'Saving...'
                       ) : (
-                        'Save Notes'
+                        'Save CRM Details'
                       )}
                     </button>
 
@@ -863,6 +1196,27 @@ export function AdminPanel() {
                       </button>
                     )}
                   </div>
+                  {/* CRM Activity Timeline */}
+                  {selectedLead.activities && selectedLead.activities.length > 0 && (
+                    <div className="border-t border-[var(--border-subtle)] pt-4">
+                      <p className="label mb-2.5 flex items-center gap-1.5 text-[var(--ink-muted)]">
+                        <Clock className="h-3 w-3" /> Activity Timeline
+                      </p>
+                      <ul className="max-h-36 space-y-2 overflow-y-auto pr-1 text-[11px]">
+                        {selectedLead.activities.slice(0, 8).map((act, idx) => (
+                          <li
+                            key={`${act.at}-${idx}`}
+                            className="flex items-start justify-between gap-3 text-[var(--ink-secondary)]"
+                          >
+                            <span>{act.text}</span>
+                            <span className="shrink-0 text-[10px] tabular-nums text-[var(--ink-muted)]">
+                              {formatDate(act.at)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             ) : (

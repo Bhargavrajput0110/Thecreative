@@ -4,6 +4,7 @@ import {
   saveLead,
   verifyAdminRequest,
 } from './_lib/leadsStore.js';
+import { analyzeLeadIntelligence } from './_lib/leadIntelligence.js';
 
 const NICHE_CONFIG = {
   'Cafe / Restrocafe': {
@@ -207,10 +208,33 @@ export default async function handler(req, res) {
       (await discoverViaGooglePlaces(city, niche, limit)) ||
       (await discoverViaOpenStreetMap(city, niche, limit));
 
-    const discovered = raw.map((item) => ({
-      ...item,
-      alreadyInCrm: existingBrands.has(item.brand.toLowerCase()),
-    }));
+    const discovered = raw
+      .map((item) => {
+        const previewMsg = [
+          item.address ? `Location: ${item.address}` : '',
+          item.website ? `Website: ${item.website}` : '',
+          item.instagram ? `Instagram: ${item.instagram}` : '',
+          item.rating ? `Rating: ${item.rating}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+
+        const ai = analyzeLeadIntelligence({
+          brand: item.brand,
+          contact: item.contact,
+          vertical: item.vertical,
+          services: item.services,
+          message: `Auto-scouted ${item.vertical} prospect in ${city}. ${previewMsg}`,
+          source: `Auto Scout (${provider})`,
+        });
+
+        return {
+          ...item,
+          ai,
+          alreadyInCrm: existingBrands.has(item.brand.toLowerCase()),
+        };
+      })
+      .sort((a, b) => (b.ai?.score || 0) - (a.ai?.score || 0));
 
     const imported = [];
     if (autoImport) {
@@ -236,8 +260,18 @@ export default async function handler(req, res) {
           message: `Auto-scouted ${item.vertical} prospect in ${city}. ${details}`,
           status: 'New',
           notes: '',
-          estimatedValue: '',
+          estimatedValue: item.ai?.suggestedRetainer || '',
+          followUpDate: '',
+          assignee: 'Unassigned',
           source: `Auto Scout (${provider})`,
+          ai: item.ai,
+          activities: [
+            {
+              at: now,
+              type: 'created',
+              text: `Auto-scouted via ${provider} · AI Fit Score ${item.ai.score}/100 (${item.ai.tier})`,
+            },
+          ],
           createdAt: now,
           updatedAt: now,
         };
@@ -262,3 +296,4 @@ export default async function handler(req, res) {
     });
   }
 }
+

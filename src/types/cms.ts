@@ -21,3 +21,4 @@ export interface CmsSiteConfig {
   clients: ClientWork[];
   updatedAt?: string;
 }
+
