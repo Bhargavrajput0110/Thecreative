@@ -7,6 +7,8 @@ import {
   Clock,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Flame,
   Lock,
   LogOut,
@@ -33,6 +35,34 @@ import {
 } from '../types/lead';
 
 const TOKEN_STORAGE_KEY = 'tcsh_admin_token';
+const ADMIN_TAB_STORAGE_KEY = 'tcsh_admin_tab';
+
+function readStoredToken(): string {
+  try {
+    const fromLocal = localStorage.getItem(TOKEN_STORAGE_KEY);
+    if (fromLocal) return fromLocal;
+    const fromSession = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    if (fromSession) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, fromSession);
+      return fromSession;
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+function readStoredAdminTab(): 'pipeline' | 'finder' | 'cms' {
+  try {
+    const saved = localStorage.getItem(ADMIN_TAB_STORAGE_KEY);
+    if (saved === 'pipeline' || saved === 'finder' || saved === 'cms') {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return 'pipeline';
+}
 
 const STATUS_BADGE: Record<LeadStatus, string> = {
   New: 'bg-[var(--inv-bg)] text-[var(--inv-ink)] border-[var(--border-strong)]',
@@ -108,14 +138,9 @@ function getContactLink(contact: string): {
 }
 
 export function AdminPanel() {
-  const [token, setToken] = useState<string>(() => {
-    try {
-      return sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [token, setToken] = useState<string>(() => readStoredToken());
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -128,8 +153,27 @@ export function AdminPanel() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'pipeline' | 'finder' | 'cms'>(
-    'pipeline'
+    () => readStoredAdminTab()
   );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ADMIN_TAB_STORAGE_KEY, activeTab);
+    } catch {
+      // ignore
+    }
+  }, [activeTab]);
+
+  // Keep auth token synced across browser tabs (never log out on tab switch)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === TOKEN_STORAGE_KEY) {
+        setToken(e.newValue || '');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const [notesDraft, setNotesDraft] = useState('');
   const [valueDraft, setValueDraft] = useState('');
@@ -177,6 +221,7 @@ export function AdminPanel() {
     setLeads([]);
     setSelectedId(null);
     try {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
       sessionStorage.removeItem(TOKEN_STORAGE_KEY);
     } catch {
       // ignore
@@ -230,6 +275,7 @@ export function AdminPanel() {
       setToken(data.token);
       setPassword('');
       try {
+        localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
         sessionStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       } catch {
         // ignore
@@ -518,14 +564,26 @@ export function AdminPanel() {
                 <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
                 <input
                   id="admin-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   autoFocus
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] py-3 pr-4 pl-10 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] py-3 pr-11 pl-10 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--border-strong)]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute top-1/2 right-3 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--ink-muted)] transition-colors hover:text-[var(--ink-primary)]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
 

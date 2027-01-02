@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Check, Compass, MapPin, Plus, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Compass, MapPin, Plus, Radio, Sparkles } from 'lucide-react';
 import type { Lead, LeadAiIntelligence } from '../types/lead';
 
 interface DiscoveredBusiness {
@@ -48,50 +48,85 @@ export function AdminLeadFinder({
   const [results, setResults] = useState<DiscoveredBusiness[]>([]);
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
-
-  const runScout = async (autoImport: boolean) => {
-    setScanning(true);
-    setError('');
-    setStatusMsg('');
-
+  const [autoScoutActive, setAutoScoutActive] = useState<boolean>(() => {
     try {
-      const res = await fetch('/api/lead-finder', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ city, niche, limit, autoImport }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || 'Lead discovery failed.');
-      }
-
-      setProvider(data.provider || 'OpenStreetMap');
-      setResults(Array.isArray(data.discovered) ? data.discovered : []);
-
-      if (autoImport && Array.isArray(data.imported) && data.imported.length > 0) {
-        onLeadsImported(data.imported);
-        setStatusMsg(
-          `Imported ${data.imported.length} new ${niche} prospect(s) from ${city} into your Lead Pipeline.`
-        );
-      } else if (autoImport) {
-        setStatusMsg(
-          'Scan complete — all discovered businesses are already in your pipeline.'
-        );
-      } else {
-        setStatusMsg(
-          `Found ${(data.discovered || []).length} live businesses in ${city}.`
-        );
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Discovery failed.');
-    } finally {
-      setScanning(false);
+      const saved = localStorage.getItem('tcsh_lead_gen_active');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
     }
+  });
+  const initialScanRan = useRef(false);
+
+  const toggleAutoScout = () => {
+    setAutoScoutActive((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('tcsh_lead_gen_active', String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
   };
+
+  const runScout = useCallback(
+    async (autoImport: boolean) => {
+      setScanning(true);
+      setError('');
+      setStatusMsg('');
+
+      try {
+        const res = await fetch('/api/lead-finder', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ city, niche, limit, autoImport }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Lead discovery failed.');
+        }
+
+        setProvider(data.provider || 'OpenStreetMap');
+        setResults(Array.isArray(data.discovered) ? data.discovered : []);
+
+        if (
+          autoImport &&
+          Array.isArray(data.imported) &&
+          data.imported.length > 0
+        ) {
+          onLeadsImported(data.imported);
+          setStatusMsg(
+            `Imported ${data.imported.length} new ${niche} prospect(s) from ${city} into your Lead Pipeline.`
+          );
+        } else if (autoImport) {
+          setStatusMsg(
+            'Scan complete — all discovered businesses are already in your pipeline.'
+          );
+        } else {
+          setStatusMsg(
+            `Found ${(data.discovered || []).length} active ${niche} prospects in ${city}.`
+          );
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Discovery failed.');
+      } finally {
+        setScanning(false);
+      }
+    },
+    [city, limit, niche, onLeadsImported, token]
+  );
+
+  // Automatically scout live prospects as soon as Lead Finder is opened when Active
+  useEffect(() => {
+    if (!autoScoutActive || initialScanRan.current) return;
+    initialScanRan.current = true;
+    runScout(false);
+  }, [autoScoutActive, runScout]);
 
   const importSingle = async (item: DiscoveredBusiness) => {
     setImportingBrand(item.brand);
@@ -153,11 +188,27 @@ export function AdminLeadFinder({
               them directly into your Lead Pipeline.
             </p>
           </div>
-          {provider && (
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-              Source: {provider}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleAutoScout}
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors ${
+                autoScoutActive
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--ink-muted)]'
+              }`}
+            >
+              <Radio
+                className={`h-3 w-3 ${autoScoutActive ? 'animate-pulse' : ''}`}
+              />
+              Lead Generation: {autoScoutActive ? 'Active' : 'Paused'}
+            </button>
+            {provider && (
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Source: {provider}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* City Quick Presets */}

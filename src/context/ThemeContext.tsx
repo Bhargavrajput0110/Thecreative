@@ -70,10 +70,22 @@ export function getISTClock(): {
   return { hour, minute, second, mode, label };
 }
 
+const THEME_STORAGE_KEY = 'tcsh_theme_mode';
+
+function getInitialThemeMode(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'day' || saved === 'night') return saved;
+  } catch {
+    // ignore storage access issues
+  }
+  return getISTClock().mode;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const initialIST = getISTClock();
-  const [mode, setMode] = useState<ThemeMode>(initialIST.mode);
-  const [isAutoIST, setIsAutoIST] = useState(true);
+  const [mode, setMode] = useState<ThemeMode>(() => getInitialThemeMode());
+  const [isAutoIST, setIsAutoIST] = useState(false);
   const [istTimeLabel, setIstTimeLabel] = useState(initialIST.label);
   const [venomState, setVenomState] = useState<VenomTriggerState | null>(null);
 
@@ -81,9 +93,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const triggerIdRef = useRef(0);
   const isAnimatingRef = useRef(false);
 
-  // Sync data-theme attribute on <html>
+  // Sync data-theme attribute on <html> and persist preference
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', mode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // ignore
+    }
   }, [mode]);
 
   const triggerThemeChange = useCallback(
@@ -97,6 +114,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (target === mode) return;
 
       if (isManual) setIsAutoIST(false);
+
+      // On routes without VenomTransition (e.g. /admin), switch immediately
+      const isAdminRoute =
+        typeof window !== 'undefined' &&
+        window.location.pathname.replace(/\/+$/, '') === '/admin';
+      if (isAdminRoute) {
+        setMode(target);
+        return;
+      }
+
       isAnimatingRef.current = true;
       pendingModeRef.current = target;
 
@@ -116,7 +143,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const resetToAutoIST = useCallback(
     (origin?: { x: number; y: number }) => {
-      setIsAutoIST(true);
+      setIsAutoIST(false);
       const current = getISTClock();
       if (current.mode !== mode) {
         triggerThemeChange(current.mode, origin, false);
@@ -137,22 +164,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setVenomState(null);
   }, []);
 
-  // Poll IST clock every second so 7:00 PM IST & 10:00 AM IST trigger Venom fluid automatically
+  // Keep IST clock label updated without ever switching light/dark mode automatically
   useEffect(() => {
     const interval = window.setInterval(() => {
       const clock = getISTClock();
       setIstTimeLabel(clock.label);
-      if (isAutoIST && clock.mode !== mode && !isAnimatingRef.current) {
-        triggerThemeChange(
-          clock.mode,
-          { x: window.innerWidth * 0.5, y: 0 },
-          false
-        );
-      }
-    }, 1000);
+    }, 30000);
 
     return () => window.clearInterval(interval);
-  }, [isAutoIST, mode, triggerThemeChange]);
+  }, []);
 
   return (
     <ThemeContext.Provider
