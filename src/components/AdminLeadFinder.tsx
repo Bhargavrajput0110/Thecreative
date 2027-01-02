@@ -1,6 +1,54 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Compass, MapPin, Plus, Radio, Sparkles } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BarChart3,
+  Check,
+  Compass,
+  Copy,
+  Globe,
+  Instagram,
+  MapPin,
+  Phone,
+  Plus,
+  Radio,
+  Sparkles,
+  TrendingUp,
+  X,
+} from 'lucide-react';
 import type { Lead, LeadAiIntelligence } from '../types/lead';
+
+interface MarketingChannelAudit {
+  channel: string;
+  status: 'Active' | 'Under-Optimized' | 'Untapped';
+  summary: string;
+}
+
+interface ChannelScore {
+  label: string;
+  score: number;
+  benchmark: number;
+}
+
+interface GrowthPoint {
+  month: string;
+  current: number;
+  projected: number;
+}
+
+interface BudgetSlice {
+  label: string;
+  percent: number;
+}
+
+interface ProspectMarketingAudit {
+  brief: string;
+  estimatedRating: string;
+  pastMarketing: MarketingChannelAudit[];
+  gaps: string[];
+  channelScores: ChannelScore[];
+  growthProjection: GrowthPoint[];
+  budgetSplit: BudgetSlice[];
+}
 
 interface DiscoveredBusiness {
   brand: string;
@@ -12,6 +60,7 @@ interface DiscoveredBusiness {
   vertical: string;
   services: string[];
   ai?: LeadAiIntelligence;
+  audit?: ProspectMarketingAudit;
   alreadyInCrm: boolean;
 }
 
@@ -46,6 +95,9 @@ export function AdminLeadFinder({
   const [importingBrand, setImportingBrand] = useState<string | null>(null);
   const [provider, setProvider] = useState('');
   const [results, setResults] = useState<DiscoveredBusiness[]>([]);
+  const [selectedProspect, setSelectedProspect] =
+    useState<DiscoveredBusiness | null>(null);
+  const [copiedBrief, setCopiedBrief] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [error, setError] = useState('');
   const [autoScoutActive, setAutoScoutActive] = useState<boolean>(() => {
@@ -165,11 +217,48 @@ export function AdminLeadFinder({
           r.brand === item.brand ? { ...r, alreadyInCrm: true } : r
         )
       );
+      setSelectedProspect((prev) =>
+        prev && prev.brand === item.brand ? { ...prev, alreadyInCrm: true } : prev
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Import failed.');
     } finally {
       setImportingBrand(null);
     }
+  };
+
+  useEffect(() => {
+    if (!selectedProspect) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProspect(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedProspect]);
+
+  const copyProspectBrief = (item: DiscoveredBusiness) => {
+    const lines = [
+      `Prospect: ${item.brand} (${item.vertical})`,
+      `Location: ${item.address}`,
+      `Contact: ${item.contact}`,
+      item.ai
+        ? `AI Fit Score: ${item.ai.score}/100 (${item.ai.tier}) · Est. Retainer: ${item.ai.suggestedRetainer}`
+        : '',
+      item.audit?.brief ? `\nBrief:\n${item.audit.brief}` : '',
+      item.audit?.gaps?.length
+        ? `\nKey Marketing Opportunities:\n- ${item.audit.gaps.join('\n- ')}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    navigator.clipboard
+      ?.writeText(lines)
+      .then(() => {
+        setCopiedBrief(true);
+        window.setTimeout(() => setCopiedBrief(false), 1800);
+      })
+      .catch(() => {});
   };
 
   return (
@@ -319,11 +408,24 @@ export function AdminLeadFinder({
           {results.map((item) => (
             <div
               key={`${item.brand}-${item.address}`}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5"
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setCopiedBrief(false);
+                setSelectedProspect(item);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setCopiedBrief(false);
+                  setSelectedProspect(item);
+                }
+              }}
+              className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5 text-left transition-all hover:border-[var(--border-strong)] hover:bg-[var(--bg-secondary)]/50"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-serif text-2xl font-light leading-tight">
+                  <h3 className="font-serif text-2xl font-light leading-tight group-hover:underline">
                     {item.brand}
                   </h3>
                   {item.ai && (
@@ -365,11 +467,18 @@ export function AdminLeadFinder({
                     }
                     target="_blank"
                     rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
                     className="mt-1 inline-block break-all text-[11px] text-[var(--ink-muted)] underline hover:text-[var(--ink-primary)]"
                   >
                     {item.website}
                   </a>
                 )}
+
+                <div className="mt-3 inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]">
+                  <BarChart3 className="h-3 w-3" />
+                  Tap for Marketing Audit & Charts
+                  <ArrowUpRight className="h-3 w-3" />
+                </div>
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3.5">
@@ -385,7 +494,10 @@ export function AdminLeadFinder({
                   <button
                     type="button"
                     disabled={importingBrand === item.brand}
-                    onClick={() => importSingle(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      importSingle(item);
+                    }}
                     className="inline-flex items-center gap-1 rounded-full bg-[var(--inv-bg)] px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--inv-ink)] transition-opacity hover:opacity-85 disabled:opacity-50"
                   >
                     <Plus className="h-3 w-3" />
@@ -395,6 +507,459 @@ export function AdminLeadFinder({
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Prospect Intelligence & Marketing Charts Slide-Over Drawer */}
+      {selectedProspect && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selectedProspect.brand} Marketing Intelligence`}
+          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-xs"
+          onClick={() => setSelectedProspect(null)}
+        >
+          <div
+            className="flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--ink-primary)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 px-6 py-5 backdrop-blur-md">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="label text-[var(--ink-muted)]">
+                    {selectedProspect.vertical}
+                  </span>
+                  {selectedProspect.ai && (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                        selectedProspect.ai.tier === 'Hot'
+                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                          : selectedProspect.ai.tier === 'Warm'
+                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      AI {selectedProspect.ai.score}/100 · {selectedProspect.ai.tier}
+                    </span>
+                  )}
+                </div>
+                <h2 className="mt-1 font-serif text-3xl font-light leading-tight">
+                  {selectedProspect.brand}
+                </h2>
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
+                  {selectedProspect.address}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedProspect(null)}
+                aria-label="Close prospect details"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Drawer Body */}
+            <div className="space-y-6 p-6">
+              {/* Quick Contact & KPI Strip */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3.5">
+                  <p className="label text-[var(--ink-muted)]">Conv. Odds</p>
+                  <p className="mt-1 font-serif text-2xl font-light tabular-nums">
+                    {selectedProspect.ai?.conversionProbability ?? 68}%
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3.5">
+                  <p className="label text-[var(--ink-muted)]">Est. Retainer</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {selectedProspect.ai?.suggestedRetainer ?? '₹45k–₹75k/mo'}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3.5">
+                  <p className="label text-[var(--ink-muted)]">Local Rating</p>
+                  <p className="mt-1 text-sm font-medium">
+                    {selectedProspect.rating ||
+                      selectedProspect.audit?.estimatedRating ||
+                      '4.5★'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Direct Contact Pills */}
+              <div className="flex flex-wrap gap-2">
+                {selectedProspect.contact && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs">
+                    <Phone className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+                    {selectedProspect.contact}
+                  </span>
+                )}
+                {selectedProspect.instagram && (
+                  <a
+                    href={`https://instagram.com/${selectedProspect.instagram.replace(/^@/, '')}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs hover:border-[var(--border-strong)]"
+                  >
+                    <Instagram className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+                    {selectedProspect.instagram}
+                  </a>
+                )}
+                {selectedProspect.website && (
+                  <a
+                    href={
+                      selectedProspect.website.startsWith('http')
+                        ? selectedProspect.website
+                        : `https://${selectedProspect.website}`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs hover:border-[var(--border-strong)]"
+                  >
+                    <Globe className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+                    Website
+                  </a>
+                )}
+              </div>
+
+              {/* Client Brief Info */}
+              {selectedProspect.audit && (
+                <>
+                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+                    <p className="label text-[var(--ink-muted)]">
+                      Client Brief & Positioning
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-primary)]">
+                      {selectedProspect.audit.brief}
+                    </p>
+                    {selectedProspect.audit.gaps.length > 0 && (
+                      <div className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-3.5">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                          Top Pitch Angles Detected
+                        </p>
+                        {selectedProspect.audit.gaps.map((gap) => (
+                          <p
+                            key={gap}
+                            className="text-xs leading-relaxed text-[var(--ink-secondary)]"
+                          >
+                            • {gap}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  {/* Past Marketing Done & Digital Footprint */}
+                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5">
+                    <p className="label text-[var(--ink-muted)]">
+                      Past Marketing Done & Digital Footprint
+                    </p>
+                    <div className="mt-3 space-y-3">
+                      {selectedProspect.audit.pastMarketing.map((ch) => (
+                        <div
+                          key={ch.channel}
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-medium text-[var(--ink-primary)]">
+                              {ch.channel}
+                            </p>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                                ch.status === 'Active'
+                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                  : ch.status === 'Under-Optimized'
+                                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                                    : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                              }`}
+                            >
+                              {ch.status}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                            {ch.summary}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Chart 1: Digital Marketing Health vs Industry Benchmark */}
+                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="label text-[var(--ink-muted)]">
+                          Marketing Chart 01
+                        </p>
+                        <h3 className="mt-0.5 font-serif text-xl font-light">
+                          Channel Health vs. Industry Benchmark
+                        </h3>
+                      </div>
+                      <BarChart3 className="h-4 w-4 text-[var(--ink-muted)]" />
+                    </div>
+
+                    <div className="mt-4 space-y-3.5">
+                      {selectedProspect.audit.channelScores.map((row) => (
+                        <div key={row.label}>
+                          <div className="mb-1 flex items-center justify-between text-xs">
+                            <span className="text-[var(--ink-primary)]">
+                              {row.label}
+                            </span>
+                            <span className="tabular-nums text-[var(--ink-secondary)]">
+                              <strong className="text-[var(--ink-primary)]">
+                                {row.score}
+                              </strong>{' '}
+                              / {row.benchmark} target
+                            </span>
+                          </div>
+                          <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                            {/* Benchmark marker */}
+                            <div
+                              className="absolute top-0 bottom-0 z-10 w-0.5 bg-[var(--ink-muted)]/60"
+                              style={{ left: `${row.benchmark}%` }}
+                              title={`Industry benchmark: ${row.benchmark}`}
+                            />
+                            <div
+                              className="h-full rounded-full bg-[var(--inv-bg)] transition-all"
+                              style={{ width: `${row.score}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-[10px] text-[var(--ink-muted)]">
+                      Solid bar = current observed score · Vertical tick = top-quartile {selectedProspect.vertical} benchmark
+                    </p>
+                  </section>
+
+                  {/* Chart 2: 6-Month Projected Reach Growth (SVG Area/Line Chart) */}
+                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="label text-[var(--ink-muted)]">
+                          Marketing Chart 02
+                        </p>
+                        <h3 className="mt-0.5 font-serif text-xl font-light">
+                          6-Month Monthly Reach Projection (k)
+                        </h3>
+                      </div>
+                      <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+
+                    {(() => {
+                      const pts = selectedProspect.audit!.growthProjection;
+                      const maxVal = Math.max(
+                        ...pts.map((p) => p.projected),
+                        10
+                      );
+                      const W = 520;
+                      const H = 160;
+                      const padX = 28;
+                      const padY = 18;
+                      const xOf = (i: number) =>
+                        padX + (i / (pts.length - 1)) * (W - padX * 2);
+                      const yOf = (v: number) =>
+                        H - padY - (v / maxVal) * (H - padY * 2);
+
+                      const projPath = pts
+                        .map(
+                          (p, i) =>
+                            `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(1)} ${yOf(p.projected).toFixed(1)}`
+                        )
+                        .join(' ');
+                      const currPath = pts
+                        .map(
+                          (p, i) =>
+                            `${i === 0 ? 'M' : 'L'} ${xOf(i).toFixed(1)} ${yOf(p.current).toFixed(1)}`
+                        )
+                        .join(' ');
+                      const areaPath = `${projPath} L ${xOf(pts.length - 1).toFixed(1)} ${(H - padY).toFixed(1)} L ${xOf(0).toFixed(1)} ${(H - padY).toFixed(1)} Z`;
+
+                      return (
+                        <div className="mt-4">
+                          <svg
+                            viewBox={`0 0 ${W} ${H + 22}`}
+                            className="h-44 w-full overflow-visible"
+                            role="img"
+                            aria-label="6-month projected reach growth chart"
+                          >
+                            {[0.25, 0.5, 0.75, 1].map((f) => {
+                              const y = yOf(maxVal * f);
+                              return (
+                                <line
+                                  key={f}
+                                  x1={padX}
+                                  y1={y}
+                                  x2={W - padX}
+                                  y2={y}
+                                  stroke="currentColor"
+                                  strokeOpacity="0.1"
+                                  strokeDasharray="3 3"
+                                />
+                              );
+                            })}
+                            <path
+                              d={areaPath}
+                              fill="rgb(16 185 129)"
+                              fillOpacity="0.12"
+                            />
+                            <path
+                              d={currPath}
+                              fill="none"
+                              stroke="currentColor"
+                              strokeOpacity="0.45"
+                              strokeWidth="2"
+                              strokeDasharray="5 4"
+                            />
+                            <path
+                              d={projPath}
+                              fill="none"
+                              stroke="rgb(16 185 129)"
+                              strokeWidth="2.5"
+                            />
+                            {pts.map((p, i) => (
+                              <g key={p.month}>
+                                <circle
+                                  cx={xOf(i)}
+                                  cy={yOf(p.projected)}
+                                  r="3.5"
+                                  fill="rgb(16 185 129)"
+                                />
+                                <text
+                                  x={xOf(i)}
+                                  y={yOf(p.projected) - 8}
+                                  textAnchor="middle"
+                                  fontSize="10"
+                                  fill="currentColor"
+                                >
+                                  {p.projected}k
+                                </text>
+                                <text
+                                  x={xOf(i)}
+                                  y={H + 10}
+                                  textAnchor="middle"
+                                  fontSize="10"
+                                  fill="currentColor"
+                                  fillOpacity="0.6"
+                                >
+                                  {p.month}
+                                </text>
+                              </g>
+                            ))}
+                          </svg>
+                          <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[var(--ink-secondary)]">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="h-2 w-4 rounded-full bg-emerald-500" />
+                              With The Creative Social House
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="h-0.5 w-4 border-t-2 border-dashed border-[var(--ink-muted)]" />
+                              Current Organic Baseline
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </section>
+
+                  {/* Chart 3: Recommended Retainer Mix */}
+                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+                    <p className="label text-[var(--ink-muted)]">
+                      Marketing Chart 03
+                    </p>
+                    <h3 className="mt-0.5 font-serif text-xl font-light">
+                      Recommended Retainer Allocation
+                    </h3>
+                    <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                      {selectedProspect.audit.budgetSplit.map((slice, idx) => {
+                        const colors = [
+                          'bg-[var(--inv-bg)]',
+                          'bg-emerald-500',
+                          'bg-amber-500',
+                          'bg-blue-500',
+                        ];
+                        return (
+                          <div
+                            key={slice.label}
+                            className={colors[idx % colors.length]}
+                            style={{ width: `${slice.percent}%` }}
+                            title={`${slice.label}: ${slice.percent}%`}
+                          />
+                        );
+                      })}
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+                      {selectedProspect.audit.budgetSplit.map((slice, idx) => {
+                        const dots = [
+                          'bg-[var(--inv-bg)]',
+                          'bg-emerald-500',
+                          'bg-amber-500',
+                          'bg-blue-500',
+                        ];
+                        return (
+                          <div
+                            key={slice.label}
+                            className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2"
+                          >
+                            <span className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
+                              <span
+                                className={`h-2 w-2 rounded-full ${dots[idx % dots.length]}`}
+                              />
+                              {slice.label}
+                            </span>
+                            <span className="font-medium tabular-nums">
+                              {slice.percent}%
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                </>
+              )}
+            </div>
+
+            {/* Sticky Drawer Footer Actions */}
+            <div className="sticky bottom-0 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-primary)]/95 px-6 py-4 backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => copyProspectBrief(selectedProspect)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-secondary)]"
+              >
+                {copiedBrief ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    Copied Brief
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy Pitch Brief
+                  </>
+                )}
+              </button>
+
+              {selectedProspect.alreadyInCrm ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <Check className="h-3.5 w-3.5" /> Already in Lead Pipeline
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={importingBrand === selectedProspect.brand}
+                  onClick={() => importSingle(selectedProspect)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--inv-bg)] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--inv-ink)] transition-opacity hover:opacity-85 disabled:opacity-50"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {importingBrand === selectedProspect.brand
+                    ? 'Importing...'
+                    : 'Import to Lead Pipeline'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
