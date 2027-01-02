@@ -113,7 +113,7 @@ export function Footer({ onOpenContact }: FooterProps) {
             </ul>
           </div>
 
-          {/* Column 4: Studio Location & Back to Top */}
+          {/* Column 4: Studio Location, Direct Contact & Back to Top */}
           <div className="flex flex-col justify-between gap-6 lg:col-span-3 lg:items-end lg:text-right">
             <div>
               <p className="label text-[var(--ink-muted)]">Studio</p>
@@ -123,6 +123,20 @@ export function Footer({ onOpenContact }: FooterProps) {
               <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
                 Mon – Sat · By Appointment
               </p>
+              <div className="mt-4 flex flex-col gap-1.5 text-sm lg:items-end">
+                <a
+                  href="tel:+918460820501"
+                  className="editorial-link w-fit text-[var(--ink-primary)] transition-colors hover:text-[var(--ink-secondary)]"
+                >
+                  +91 84608 20501
+                </a>
+                <a
+                  href="mailto:thecreativesocial01@gmail.com"
+                  className="editorial-link w-fit text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+                >
+                  thecreativesocial01@gmail.com
+                </a>
+              </div>
             </div>
 
             <button
