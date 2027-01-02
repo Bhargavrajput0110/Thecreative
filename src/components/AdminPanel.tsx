@@ -501,7 +501,12 @@ export function AdminPanel() {
       'Goals',
       'Notes',
     ];
-    const escape = (v: string) => `"${(v || '').replace(/"/g, '""')}"`;
+    const escape = (v: string) => {
+      const str = String(v || '');
+      // Prevent CSV formula injection in Excel / Google Sheets
+      const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const rows = filteredLeads.map((l) =>
       [
         l.createdAt,

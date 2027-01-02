@@ -48,7 +48,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'PUT') {
       const body = parseBody(req);
-      if (!body || typeof body !== 'object') {
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return res.status(400).json({ error: 'Invalid CMS payload.' });
       }
 
@@ -56,12 +56,16 @@ export default async function handler(req, res) {
         ...body,
         updatedAt: new Date().toISOString(),
       };
+      const serialized = JSON.stringify(config);
+      if (Buffer.byteLength(serialized, 'utf8') > 512 * 1024) {
+        return res.status(413).json({ error: 'CMS configuration exceeds 512KB limit.' });
+      }
 
       await client.send(
         new PutObjectCommand({
           Bucket: bucket,
           Key: CMS_KEY,
-          Body: JSON.stringify(config),
+          Body: serialized,
           ContentType: 'application/json',
           CacheControl: 'no-store',
         })

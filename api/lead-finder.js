@@ -5,6 +5,7 @@ import {
   verifyAdminRequest,
 } from './_lib/leadsStore.js';
 import { analyzeLeadIntelligence } from './_lib/leadIntelligence.js';
+import { checkRateLimit } from './_lib/security.js';
 
 const NICHE_CONFIG = {
   'Cafe / Restrocafe': {
@@ -460,6 +461,18 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
+  }
+
+  const rl = checkRateLimit(req, {
+    key: 'lead-finder',
+    limit: 20,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (!rl.allowed) {
+    res.setHeader('Retry-After', String(rl.retryAfterSec));
+    return res.status(429).json({
+      error: `Scout rate limit reached. Please wait ${rl.retryAfterSec}s.`,
+    });
   }
 
   try {

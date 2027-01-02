@@ -8,6 +8,7 @@ import {
   verifyAdminRequest,
 } from './_lib/leadsStore.js';
 import { analyzeLeadIntelligence } from './_lib/leadIntelligence.js';
+import { checkRateLimit } from './_lib/security.js';
 
 function parseBody(req) {
   if (!req.body) return {};
@@ -32,6 +33,21 @@ export default async function handler(req, res) {
   try {
     // Public lead submission (from website ContactDrawer)
     if (req.method === 'POST') {
+      const isAdmin = verifyAdminRequest(req);
+      if (!isAdmin) {
+        const rl = checkRateLimit(req, {
+          key: 'leads-post',
+          limit: 10,
+          windowMs: 10 * 60 * 1000,
+        });
+        if (!rl.allowed) {
+          res.setHeader('Retry-After', String(rl.retryAfterSec));
+          return res.status(429).json({
+            error: 'Too many submissions. Please try again shortly.',
+          });
+        }
+      }
+
       const body = parseBody(req);
       const name = sanitizeText(body.name, 120);
       const brand = sanitizeText(body.brand, 140);

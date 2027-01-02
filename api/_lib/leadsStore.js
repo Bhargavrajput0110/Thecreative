@@ -37,11 +37,11 @@ export function getR2Client() {
 }
 
 function getSigningSecret() {
-  return (
-    process.env.ADMIN_TOKEN_SECRET ||
-    process.env.ADMIN_PASSWORD ||
-    'dev-admin-secret'
-  );
+  const secret = process.env.ADMIN_TOKEN_SECRET || process.env.ADMIN_PASSWORD;
+  if (!secret) {
+    throw new Error('ADMIN_PASSWORD or ADMIN_TOKEN_SECRET must be configured.');
+  }
+  return secret;
 }
 
 export function verifyPassword(input) {

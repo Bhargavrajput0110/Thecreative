@@ -84,6 +84,21 @@ const NICHES = [
   'Lifestyle / Other',
 ];
 
+function safeExternalUrl(raw?: string): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    const u = new URL(candidate);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AdminLeadFinder({
   token,
   onLeadsImported,
@@ -195,7 +210,10 @@ export function AdminLeadFinder({
 
       const res = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           name: `${item.brand} Team`,
           brand: item.brand,
@@ -458,15 +476,11 @@ export function AdminLeadFinder({
                   {item.contact}
                 </p>
 
-                {item.website && (
+                {safeExternalUrl(item.website) && (
                   <a
-                    href={
-                      item.website.startsWith('http')
-                        ? item.website
-                        : `https://${item.website}`
-                    }
+                    href={safeExternalUrl(item.website)!}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     className="mt-1 inline-block break-all text-[11px] text-[var(--ink-muted)] underline hover:text-[var(--ink-primary)]"
                   >
@@ -607,15 +621,11 @@ export function AdminLeadFinder({
                     {selectedProspect.instagram}
                   </a>
                 )}
-                {selectedProspect.website && (
+                {safeExternalUrl(selectedProspect.website) && (
                   <a
-                    href={
-                      selectedProspect.website.startsWith('http')
-                        ? selectedProspect.website
-                        : `https://${selectedProspect.website}`
-                    }
+                    href={safeExternalUrl(selectedProspect.website)!}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs hover:border-[var(--border-strong)]"
                   >
                     <Globe className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
